@@ -1,0 +1,2702 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Новогодний Кликер</title>
+  <style>
+    body {
+      margin: 0;
+      padding: 0;
+      background-color: #0d1115;
+      color: white;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      overflow-x: hidden;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+    body.bg-xmas {
+      background: linear-gradient(180deg, #2b0a3d 0%, #7f1d3d 35%, #a03a2a 60%, #144a35 100%);
+    }
+    body.bg-forest {
+      background: linear-gradient(180deg, #071f10 0%, #0f3a1d 40%, #1f5c2e 75%, #2e7d32 100%);
+    }
+    body.bg-sea {
+      background: linear-gradient(180deg, #020c1c 0%, #063a5e 45%, #0a6e8c 80%, #12a5b8 100%);
+    }
+
+    .background-layer {
+      position: fixed;
+      top: 0; left: 0; width: 100%; height: 100%;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    .snowflake {
+      position: absolute;
+      width: 6px; height: 6px;
+      background: white;
+      border-radius: 50%;
+      animation: fall linear infinite;
+      opacity: 0.7;
+    }
+    @keyframes fall { to { transform: translateY(110vh); } }
+
+    .tree-xmas {
+      position: absolute;
+      bottom: 0;
+      width: 90px; height: 150px;
+      z-index: 1;
+    }
+    .tree-xmas .trunk {
+      position: absolute; bottom: 0; left: 50%; transform: translateX(-50%);
+      width: 16px; height: 26px; background: #4a2c1a; border-radius: 3px;
+    }
+    .tree-xmas .tier {
+      position: absolute;
+      width: 0; height: 0;
+      left: 50%; transform: translateX(-50%);
+      border-left: 42px solid transparent;
+      border-right: 42px solid transparent;
+      border-bottom: 44px solid #17693a;
+      filter: drop-shadow(0 0 8px rgba(120,255,180,0.25));
+    }
+    .tree-xmas .tier.t1 { bottom: 20px; }
+    .tree-xmas .tier.t2 { bottom: 55px; transform: translateX(-50%) scale(0.8); }
+    .tree-xmas .tier.t3 { bottom: 88px; transform: translateX(-50%) scale(0.6); }
+    .tree-xmas .star {
+      position: absolute; top: 2px; left: 50%; transform: translateX(-50%);
+      font-size: 16px;
+    }
+    .tree-xmas .bauble {
+      position: absolute; width: 9px; height: 9px;
+      border-radius: 50%; z-index: 3;
+      box-shadow: 0 0 6px rgba(255,255,255,0.8);
+    }
+
+    .garland-string {
+      position: absolute; left: -5%; width: 110%; height: 40px;
+      z-index: 2;
+      overflow: hidden;
+    }
+    .garland-string .bulb {
+      position: absolute;
+      width: 12px; height: 12px;
+      border-radius: 50%;
+      animation: bulbGlow 1.5s infinite alternate;
+    }
+    @keyframes bulbGlow { 0% { opacity: 0.55; } 100% { opacity: 1; } }
+
+    .snowman-bg {
+      position: absolute; bottom: 15px; right: 5%;
+      width: 60px; height: 80px;
+      background: radial-gradient(circle, #fff 0%, #ccc 100%);
+      border-radius: 50%; box-shadow: inset 0 5px 10px rgba(0,0,0,0.1);
+      z-index: 2;
+    }
+
+    .tree-forest {
+      position: absolute; bottom: -10px;
+      width: 70px; height: 110px;
+      background: linear-gradient(#43a047, #1b5e20);
+      clip-path: polygon(50% 0%, 0% 100%, 100% 100%);
+      z-index: 1;
+    }
+    .bush {
+      position: absolute; bottom: 0;
+      width: 60px; height: 30px;
+      background: #33691e; border-radius: 30px 30px 0 0;
+      z-index: 1;
+    }
+    .leaf-fall {
+      position: absolute; top: -20px;
+      font-size: 18px;
+      animation: leafFall linear infinite;
+    }
+    @keyframes leafFall {
+      0% { transform: translateY(0) rotate(0deg); }
+      100% { transform: translateY(115vh) rotate(540deg); }
+    }
+    .bird-fly {
+      position: absolute;
+      font-size: 22px;
+      animation: birdFly linear infinite;
+    }
+    @keyframes birdFly {
+      from { transform: translateX(-10vw); }
+      to { transform: translateX(110vw); }
+    }
+
+    .fish-swim {
+      position: absolute;
+      font-size: 26px;
+
+animation: swimRight linear infinite;
+    }
+    .fish-swim.dir-left { animation-name: swimLeft; }
+    @keyframes swimRight {
+      from { transform: translateX(-12vw) scaleX(-1); }
+      to { transform: translateX(112vw) scaleX(-1); }
+    }
+    @keyframes swimLeft {
+      from { transform: translateX(112vw) scaleX(1); }
+      to { transform: translateX(-12vw) scaleX(1); }
+    }
+    .bubble {
+      position: absolute; bottom: -20px;
+      width: 10px; height: 10px;
+      border: 2px solid rgba(160,240,255,0.6);
+      border-radius: 50%;
+      animation: rise linear infinite;
+    }
+    @keyframes rise { from { transform: translateY(0); } to { transform: translateY(-115vh); } }
+    .coral-deco {
+      position: absolute; bottom: 5px;
+      font-size: 44px; z-index: 1;
+      filter: drop-shadow(0 2px 4px rgba(0,0,0,0.4));
+    }
+    .seaweed {
+      position: absolute; bottom: 0;
+      font-size: 34px; z-index: 1;
+    }
+
+    .game-container {
+      position: relative; z-index: 10; text-align: center;
+      flex-shrink: 0;
+    }
+
+    .shop-panel {
+      display: none;
+      position: fixed; inset: 0; z-index: 50;
+      width: 100%; max-height: 100vh;
+      overflow-y: auto;
+      background: rgba(13,17,21,0.94);
+      padding: 20px 16px;
+      text-align: center;
+    }
+    .shop-panel.open { display: block; }
+    .shop-panel > * { max-width: 560px; margin-left: auto; margin-right: auto; }
+    #shop-close {
+      display: block; width: 100%;
+      padding: 10px; margin: 0 auto 14px;
+      background: #c0392b; color: white;
+      border: none; border-radius: 8px;
+      font-weight: bold; font-size: 15px; cursor: pointer;
+    }
+    #shop-close:active { transform: scale(0.97); }
+
+    /* Кнопка открытия магазина */
+    #shop-btn {
+      position: fixed; top: 15px; right: 15px; z-index: 30;
+      width: 58px; height: 58px;
+      background: rgba(30,32,44,0.85);
+      border: 2px solid rgba(255,255,255,0.3);
+      border-radius: 10px;
+      color: white; font-size: 26px;
+      cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      
+    }
+    #shop-btn:hover { background: rgba(60,64,84,0.8); }
+    .shop-panel h2 { margin: 0 0 15px; font-size: 22px; text-transform: uppercase; letter-spacing: 2px; }
+    .shop-panel h3 { margin: 18px 0 10px; font-size: 15px; color: #ffb340; text-transform: uppercase; letter-spacing: 1px; }
+
+    @media (max-width: 900px) {
+      body { align-items: flex-start; padding-top: 20px; }
+      #shop-btn { width: 46px; height: 46px; font-size: 21px; }
+    }
+
+    h1 {
+      font-size: 32px; margin-bottom: 25px; text-transform: uppercase;
+      letter-spacing: 3px; text-shadow: 0 0 20px rgba(255, 215, 0, 0.5);
+    }
+
+    .stats-grid {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 30px;
+    }
+    .stat-box {
+      background: rgba(20,22,32,0.72); padding: 15px; border-radius: 12px;
+      border: 1px solid rgba(255,255,255,0.08);
+      
+    }
+    .stat-label { font-size: 14px; color: #9fb0c0; text-transform: uppercase; }
+    .stat-value { font-size: 24px; font-weight: bold; color: #fff; }
+
+    #click-btn {
+      width: 220px; height: 220px; border-radius: 50%; border: none; cursor: pointer;
+      position: relative; overflow: hidden; margin-bottom: 40px;
+      transition: transform 0.06s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      font-size: 28px; font-weight: bold; letter-spacing: 2px;
+      opacity: 1;
+    }
+    #click-btn.pressed { transform: scale(0.92) translateY(8px); }
+
+    #click-btn.shine::after {
+      content: ""; position: absolute; inset: 0; border-radius: 50%;
+      background: linear-gradient(115deg, transparent 25%, rgba(255,255,255,0.9) 50%, transparent 75%);
+      transform: translateX(-120%);
+      animation: shineSweep 0.9s ease;
+      pointer-events: none; z-index: 5;
+    }
+    @keyframes shineSweep { to { transform: translateX(120%); } }
+    #click-btn.shine { animation: upgradePulse 0.9s ease; }
+    @keyframes upgradePulse {
+      0% { filter: brightness(1); }
+      30% { filter: brightness(1.9); }
+      100% { filter: brightness(1); }
+    }
+
+    /* Скины */
+    .skin-green {
+      background: radial-gradient(circle at 35% 30%, #5fe8dd, #21b3a6 60%, #17857b);
+      color: #04302c;
+      box-shadow: 0 16px 32px rgba(0,0,0,0.4), 0 0 34px rgba(46,204,190,0.45);
+      text-shadow: 0 1px 2px rgba(255,255,255,0.4);
+    }
+
+    .skin-blue {
+      background: radial-gradient(circle at 35% 30%, #7fb2ff, #2f6fe0 60%, #1d4fb3);
+      color: white;
+      box-shadow: 0 0 40px rgba(59,130,246,0.5), inset 0 -14px 30px rgba(0,0,30,0.35);
+
+text-shadow: 0 2px 4px rgba(0,0,40,0.5);
+    }
+    .skin-royal {
+      background: radial-gradient(circle at 35% 30%, #ffe08a, #f0a13a 55%, #b96a12);
+      color: #3a2404;
+      box-shadow: 0 0 40px rgba(251,191,36,0.55), inset 0 -14px 30px rgba(90,40,0,0.3);
+      text-shadow: 0 1px 2px rgba(255,255,255,0.4);
+    }
+
+    .skin-xmas {
+      background: radial-gradient(circle at 35% 30%, #2e7d5f, #14503b 60%, #0a3326) !important;
+      color: white;
+      box-shadow: 0 0 34px rgba(76,217,150,0.45), inset 0 -14px 30px rgba(0,20,10,0.4);
+    }
+    .skin-xmas .btn-text { visibility: hidden; }
+    .skin-xmas .btn-emoji {
+      position: absolute; top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+      font-size: 90px; line-height: 1;
+      filter: drop-shadow(0 4px 10px rgba(0,0,0,0.5));
+      z-index: 2;
+    }
+    .skin-xmas .btn-glow {
+      position: absolute; inset: -20px; border-radius: 50%;
+      border: 15px solid transparent;
+      border-image: conic-gradient(
+        from 0deg, transparent 0deg 45deg, #ffeb3b 45deg 90deg,
+        transparent 90deg 135deg, #f44336 135deg 180deg,
+        transparent 180deg 225deg, #ffca28 225deg 270deg, transparent 270deg
+      ) 1;
+      mask: radial-gradient(circle at center, transparent 95px, black 105px);
+      -webkit-mask: radial-gradient(circle at center, transparent 95px, black 105px);
+      pointer-events: none; animation: pulseGlow 2s infinite alternate;
+    }
+    @keyframes pulseGlow { 0% { opacity: 0.7; } 100% { opacity: 1; } }
+
+    .skin-forest {
+      background: radial-gradient(circle at 35% 30%, #4caf50, #2b7a2e 55%, #16521c);
+      color: white;
+      box-shadow: 0 0 40px rgba(76,175,80,0.5), inset 0 -14px 30px rgba(0,25,5,0.4);
+      text-shadow: 0 2px 4px rgba(0,20,0,0.6);
+    }
+    .skin-forest .btn-text { visibility: hidden; }
+    .birch {
+      position: absolute; top: 50%; left: 50%;
+      transform: translate(-50%, -52%);
+      width: 84px; height: 112px; z-index: 2;
+    }
+    .birch-crown {
+      position: absolute; top: 0; left: 50%; transform: translateX(-50%);
+      width: 84px; height: 62px;
+      background: radial-gradient(circle at 50% 60%, #7ecb6e, #2e7d32);
+      border-radius: 50% 50% 45% 45%;
+    }
+    .birch-trunk {
+      position: absolute; bottom: 0; left: 50%; transform: translateX(-50%);
+      width: 14px; height: 58px;
+      background: linear-gradient(90deg, #f5f5f5, #d9d9d9);
+      border-radius: 4px;
+    }
+    .birch-trunk::before, .birch-trunk::after {
+      content: ""; position: absolute; left: 2px; width: 10px; height: 3px;
+      background: #222; border-radius: 2px;
+    }
+    .birch-trunk::before { top: 12px; }
+    .birch-trunk::after { top: 30px; }
+    .leaf-orb {
+      position: absolute; top: 50%; left: 50%;
+      font-size: 22px; z-index: 3;
+      animation: orbit 5s linear infinite;
+    }
+    .leaf-orb.l2 { animation-duration: 6.5s; animation-direction: reverse; }
+    .leaf-orb.l3 { animation-duration: 8s; }
+    @keyframes orbit {
+      from { transform: rotate(0deg) translateX(120px) rotate(0deg); }
+      to { transform: rotate(360deg) translateX(120px) rotate(-360deg); }
+    }
+
+    .skin-sea {
+      background: radial-gradient(circle at 35% 30%, #4fc3f7, #0288d1 55%, #065a8e);
+      color: white;
+      box-shadow: 0 0 40px rgba(14,165,233,0.55), inset 0 -14px 30px rgba(0,25,45,0.4);
+      text-shadow: 0 2px 4px rgba(0,20,40,0.6);
+    }
+    .skin-sea .btn-text { visibility: hidden; }
+    .skin-sea .btn-emoji {
+      position: absolute; top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+      font-size: 80px; line-height: 1; z-index: 2;
+      filter: drop-shadow(0 4px 10px rgba(0,0,0,0.5));
+    }
+    .coral-ring {
+      position: absolute; width: 26px; height: 20px; z-index: 3;
+      background: linear-gradient(#ff8a65, #e64a19);
+      border-radius: 50% 50% 8px 8px;
+      box-shadow: 0 0 8px rgba(255,138,101,0.6);
+      transform-origin: center;
+    }
+    .coral-ring::before {
+
+content: ""; position: absolute; top: -8px; left: 6px;
+      width: 12px; height: 12px;
+      background: inherit; border-radius: 50% 50% 4px 4px;
+    }
+    .cr1 { top: 4px;    left: 50%; transform: translateX(-50%) rotate(-8deg); }
+    .cr2 { top: 50px;   left: 22px;  transform: rotate(-40deg); }
+    .cr3 { top: 50px;   right: 22px; transform: rotate(40deg); }
+    .cr4 { bottom: 50px; left: 22px; transform: rotate(-140deg); }
+    .cr5 { bottom: 50px; right: 22px; transform: rotate(140deg); }
+    .cr6 { bottom: 4px; left: 50%; transform: translateX(-50%) rotate(178deg); }
+
+    /* Новогодняя пульсирующая подсветка */
+    #click-btn.glow-xmas {
+      animation: xmasGlowPulse 1.2s infinite alternate;
+    }
+    @keyframes xmasGlowPulse {
+      0%   { box-shadow: 0 0 22px #ff3b3b; }
+      50%  { box-shadow: 0 0 22px rgba(255,59,59,0.85), 0 0 22px rgba(59,255,94,0.85); }
+      100% { box-shadow: 0 0 22px #3bff5e; }
+    }
+
+    /* ===== Пиратский скин ===== */
+    .skin-pirate {
+      background-color: #0a0a0c;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64'%3E%3Cg fill='%23f0e6d0' fill-opacity='0.14'%3E%3Ccircle cx='8' cy='10' r='3'/%3E%3Ccircle cx='16' cy='10' r='3'/%3E%3Crect x='10' y='9' width='4' height='2'/%3E%3Ccircle cx='44' cy='46' r='3'/%3E%3Ccircle cx='52' cy='46' r='3'/%3E%3Crect x='46' y='45' width='4' height='2'/%3E%3Ccircle cx='30' cy='58' r='2.5'/%3E%3Ccircle cx='38' cy='58' r='2.5'/%3E%3Crect x='32' y='57' width='4' height='2'/%3E%3C/g%3E%3C/svg%3E");
+      color: #f0e6d0;
+      box-shadow: 0 16px 32px rgba(0,0,0,0.65), 0 0 30px rgba(255,215,0,0.2), inset 0 -14px 30px rgba(0,0,0,0.6);
+    }
+    .skin-pirate .btn-text { visibility: hidden; }
+    .skin-pirate .btn-emoji {
+      position: absolute; top: 56%; left: 50%;
+      transform: translate(-50%, -50%);
+      font-size: 84px; line-height: 1; z-index: 2;
+      filter: drop-shadow(0 4px 10px rgba(0,0,0,0.7));
+    }
+    .skin-pirate .hat-pirate {
+      position: absolute; top: 13%; left: 50%;
+      transform: translateX(-50%) rotate(-6deg);
+      width: 46%; height: 13%;
+      background: linear-gradient(#22222c, #101014);
+      border-radius: 50% 50% 12% 12% / 90% 90% 18% 18%;
+      box-shadow: inset 0 3px 0 #34343e, 0 0 0 2px rgba(240,230,208,0.35);
+      z-index: 3;
+    }
+    .skin-pirate .hat-pirate::before {
+      content: ""; position: absolute; left: -9%; bottom: -38%;
+      width: 118%; height: 58%;
+      background: linear-gradient(#1a1a22, #0c0c10);
+      border-radius: 50%;
+      box-shadow: 0 0 0 2px rgba(240,230,208,0.3);
+    }
+    .skin-pirate .hat-pirate::after {
+      content: "\2620"; position: absolute; left: 50%; top: 52%;
+      transform: translate(-50%, -50%);
+      font-size: 16px; color: #f0e6d0;
+    }
+
+    /* ===== Супер-подсветка: все 5 цветов ===== */
+    #click-btn.glow-super { animation: superGlowCycle 1s infinite; }
+    @keyframes superGlowCycle {
+      0%   { box-shadow: 0 0 24px #ef4444; }
+      20%  { box-shadow: 0 0 24px #facc15; }
+      40%  { box-shadow: 0 0 24px #22c55e; }
+      60%  { box-shadow: 0 0 24px #3b82f6; }
+      80%  { box-shadow: 0 0 24px #a855f7; }
+      100% { box-shadow: 0 0 24px #ef4444; }
+    }
+    .glow-color.super {
+      background: conic-gradient(#ef4444, #facc15, #22c55e, #3b82f6, #a855f7, #ef4444);
+      box-shadow: 0 0 14px rgba(200,120,255,0.7);
+    }
+
+    /* ===== Пиратский фон ===== */
+    body.bg-pirate {
+      background: linear-gradient(180deg, #050a18 0%, #0b2242 38%, #123f63 60%, #0a3050 100%);
+    }
+    .pirate-sea {
+      position: absolute; bottom: 0; left: 0; width: 100%; height: 38%;
+      background: linear-gradient(180deg, #10506f, #06253e);
+      border-top: 4px solid rgba(150,225,255,0.45);
+      z-index: 1;
+    }
+    .pirate-wave {
+      position: absolute; width: 130px; height: 9px; border-radius: 50%;
+      background: rgba(170,230,255,0.3); z-index: 2;
+      animation: waveMove 6s ease-in-out infinite;
+    }
+    @keyframes waveMove { 0%,100% { transform: translateX(0); } 50% { transform: translateX(34px); } }
+    .ship {
+      position: absolute; left: 7%; bottom: 36%;
+      width: 210px; height: 150px; z-index: 3;
+      animation: shipBob 4s ease-in-out infinite;
+    }
+    @keyframes shipBob {
+      0%,100% { transform: translateY(0) rotate(-2deg); }
+      50%     { transform: translateY(-9px) rotate(2.5deg); }
+    }
+    @media (max-width: 700px) {
+      .ship { left: 2%; bottom: 37%; animation-name: shipBobM; }
+    }
+    @keyframes shipBobM {
+      0%,100% { transform: scale(0.65) translateY(0) rotate(-2deg); }
+      50%     { transform: scale(0.65) translateY(-7px) rotate(2.5deg); }
+    }
+    .ship .hull {
+      position: absolute; bottom: 8px; left: 0;
+      width: 200px; height: 44px;
+      background: linear-gradient(#5a3a1e, #35200e);
+      border-radius: 0 0 44px 44px / 0 0 26px 26px;
+    }
+    .ship .hull::before {
+      content: ""; position: absolute; left: 50%; top: -9px; transform: translateX(-50%);
+      width: 172px; height: 9px; background: #6b4a26; border-radius: 4px;
+    }
+    .ship .mast {
+      position: absolute; bottom: 50px; left: 50%;
+      transform: translateX(-50%);
+      width: 8px; height: 100px; background: #6b4a26;
+    }
+    .ship .sail {
+      position: absolute; top: 8px; left: 50%;
+      width: 92px; height: 88px;
+      background: radial-gradient(circle at 30% 30%, #f7f0dc, #d9ccb0);
+      border-radius: 4px 55% 55% 4px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 34px; color: #1c1c1c;
+    }
+    .ship .flag {
+      position: absolute; top: -16px; left: 50%;
+      width: 32px; height: 20px; background: #17171c;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 13px; color: #f0e6d0;
+      animation: flagWave 1.6s ease-in-out infinite;
+    }
+    @keyframes flagWave { 0%,100% { transform: skewY(-7deg); } 50% { transform: skewY(7deg); } }
+    .ship .cannon {
+      position: absolute; bottom: 38px; right: -8px;
+      width: 28px; height: 12px; background: #1d1d1d; border-radius: 3px;
+    }
+    .cannon-flash {
+      position: absolute; bottom: 36px; right: -22px;
+      width: 30px; height: 30px; border-radius: 50%;
+      background: radial-gradient(circle, #fff7c0, #ffb340 40%, transparent 72%);
+      opacity: 0; z-index: 2;
+    }
+    .cannon-flash.fire { animation: flashPop 0.3s ease-out; }
+    @keyframes flashPop { 0% { opacity: 1; transform: scale(0.5); } 100% { opacity: 0; transform: scale(1.9); } }
+    .cannonball {
+      position: fixed; width: 12px; height: 12px; border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #565656, #0c0c0c);
+      z-index: 5; pointer-events: none;
+    }
+    .splash {
+      position: fixed; width: 16px; height: 16px; border-radius: 50%;
+      border: 3px solid rgba(220,245,255,0.85);
+      animation: splashGrow 0.8s ease-out forwards; z-index: 5; pointer-events: none;
+    }
+    @keyframes splashGrow {
+      0%   { transform: scale(0.3); opacity: 0.9; }
+      100% { transform: scale(4);   opacity: 0; }
+    }
+
+    /* ===== Плюшки: всплывающие числа ===== */
+    .float-num {
+      position: fixed; z-index: 25; pointer-events: none;
+      font-weight: bold; font-size: 20px; color: #ffd166;
+      text-shadow: 0 1px 3px #000;
+      animation: floatNum 0.9s ease-out forwards;
+    }
+    .float-num.crit { color: #ff6b6b; font-size: 27px; }
+    @keyframes floatNum {
+      0%   { opacity: 0; transform: translate(-50%, 0); }
+      15%  { opacity: 1; }
+      100% { opacity: 0; transform: translate(-50%, -70px); }
+    }
+    .particle.dice {
+      background: transparent; border-radius: 0; font-size: 18px;
+      animation: diceFly 0.8s ease-out forwards;
+    }
+    @keyframes diceFly {
+      0%   { opacity: 1; transform: translate(0, 0) rotate(0deg) scale(0.6); }
+      100% { opacity: 0; transform: translate(var(--dx, 20px), -110px) rotate(300deg) scale(1.1); }
+    }
+
+    /* ===== Оптимизация для телефонов ===== */
+    @media (max-width: 700px) {
+      h1 { font-size: 22px; margin-bottom: 14px; letter-spacing: 2px; }
+      #click-btn { width: 158px; height: 158px; font-size: 22px; margin-bottom: 22px; }
+      .skin-xmas .btn-emoji, .skin-sea .btn-emoji, .skin-pirate .btn-emoji { font-size: 60px; }
+      .skin-pirate .btn-emoji { top: 54%; }
+      .skin-pirate .hat-pirate { font-size: 12px; }
+      .birch { transform: translate(-50%, -52%) scale(0.7); }
+      .leaf-orb { font-size: 16px; }
+      .coral-ring { width: 18px; height: 14px; }
+      .stats-grid { gap: 8px; margin-bottom: 16px; }
+      .stat-box { padding: 8px 10px; }
+      .stat-value { font-size: 17px; }
+      .stat-label { font-size: 11px; }
+      .game-container { width: 100%; padding: 0 10px; }
+      .shop-panel { padding: 14px; }
+      .shop-panel h2 { font-size: 18px; margin-bottom: 10px; }
+      .upgrade-card { padding: 8px 10px; margin-bottom: 8px; }
+      .skin-choice-btn { padding: 8px; font-size: 13px; }
+      .side-btn, #fs-btn, #glow-btn { width: 46px; height: 46px; }
+      .side-btn { font-size: 9px; }
+      #glow-btn { font-size: 21px; }
+      #fs-btn { font-size: 19px; }
+      .glow-menu { width: 212px; padding: 14px; }
+      .glow-color { width: 36px; height: 36px; }
+      .pirate-sea { height: 34%; }
+      .pirate-wave { width: 90px; height: 7px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      #click-btn.glow-xmas, #click-btn.glow-super, .ship, .pirate-wave,
+      .ship .flag, .glow-color.xmas { animation: none; }
+    }
+
+    .upgrade-card {
+      background: rgba(255,255,255,0.08); padding: 12px 15px; border-radius: 12px; text-align: left;
+      margin-bottom: 12px;
+    }
+    .upgrade-name { font-weight: bold; font-size: 15px; }
+    .upgrade-price { color: #ffb340; font-size: 16px; font-weight: bold; }
+
+    button.buy-btn {
+      width: 100%; padding: 9px; margin-top: 8px;
+      background: #d9812e; color: #1d1204;
+      border: none; border-radius: 8px; font-weight: bold; cursor: pointer;
+      transition: background 0.2s, transform 0.1s;
+    }
+    button.buy-btn:active:not(:disabled) { transform: scale(0.96); }
+    button.buy-btn:disabled { background: #4a4f58; cursor: not-allowed; color: #9aa1ab; }
+
+    .skins-list { display: grid; gap: 10px; }
+    .skin-choice-btn {
+      width: 100%; padding: 10px; border: none;
+      border-radius: 8px; cursor: pointer; font-weight: bold; font-size: 15px;
+      background: #c2762a; color: #1d1204;
+      transition: background 0.2s;
+    }
+    .skin-choice-btn.selected { background: #ffd166; color: #1d1204; box-shadow: 0 0 12px rgba(255,209,102,0.5); }
+    .skin-choice-btn:disabled { background: #4a4f58; color: #9aa1ab; cursor: not-allowed; }
+    .skin-choice-btn:not(:disabled):not(.selected):hover { background: #e6913c; }
+
+    /* Кнопки слева внизу */
+    .side-btn {
+      position: fixed; left: 15px; z-index: 30;
+      width: 58px; height: 58px;
+      background: rgba(30,32,44,0.85);
+      border: 2px solid rgba(255,255,255,0.3);
+      border-radius: 10px;
+      color: white; font-weight: bold; font-size: 11px;
+      cursor: pointer;
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      gap: 3px; letter-spacing: 1px;
+      
+    }
+    #ldm-btn { bottom: 15px; }
+    #bg-off-btn { bottom: 85px; }
+    .side-btn:hover { background: rgba(60,64,84,0.8); }
+    .side-btn .check {
+      width: 18px; height: 18px;
+      border: 2px solid rgba(255,255,255,0.6);
+      border-radius: 4px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 14px; line-height: 1;
+      color: transparent;
+    }
+    .side-btn.active .check { color: #40d0c8; border-color: #40d0c8; }
+
+    /* Кнопка полноэкранного режима */
+    #fs-btn {
+      position: fixed; top: 15px; left: 15px; z-index: 30;
+      width: 58px; height: 58px;
+      background: rgba(30,32,44,0.85);
+      border: 2px solid rgba(255,255,255,0.3);
+      border-radius: 10px;
+      color: white; font-size: 24px;
+      cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      
+      transition: opacity 0.3s;
+    }
+    #fs-btn:hover { background: rgba(60,64,84,0.8); }
+    #fs-btn.dim { opacity: 0.35; }
+    #fs-btn.dim:hover { opacity: 1; }
+
+    /* Кнопка открытия меню подсветки */
+    #glow-btn {
+      position: fixed; right: 15px; bottom: 15px; z-index: 40;
+      width: 58px; height: 58px;
+      background: rgba(30,32,44,0.85);
+      border: 2px solid rgba(255,255,255,0.3);
+      border-radius: 50%;
+      color: white; font-size: 26px;
+      cursor: pointer;
+
+display: flex; align-items: center; justify-content: center;
+      
+    }
+    #glow-btn:hover { background: rgba(60,64,84,0.8); }
+    #glow-btn.locked { opacity: 0.35; cursor: not-allowed; }
+
+    /* Меню подсветки */
+    .glow-menu {
+      position: fixed; z-index: 45;
+      right: 15px; bottom: 85px;
+      width: 250px;
+      background: rgba(15, 15, 25, 0.97);
+      border: 2px solid #ffb340;
+      border-radius: 14px; padding: 20px;
+      text-align: center;
+      display: none;
+    }
+    .glow-menu.open { display: block; }
+    .glow-menu h3 { margin: 0 0 5px; color: #ffb340; text-transform: uppercase; letter-spacing: 1px; }
+    .glow-menu p { margin: 0 0 15px; font-size: 12px; color: #9aa1ab; }
+    .glow-colors {
+      display: flex; gap: 12px; justify-content: center; flex-wrap: wrap;
+    }
+    .glow-color {
+      width: 44px; height: 44px; border-radius: 50%;
+      border: 3px solid rgba(255,255,255,0.7);
+      cursor: pointer; transition: transform 0.15s;
+    }
+    .glow-color:hover { transform: scale(1.15); }
+    .glow-color.selected { border-color: #fff; transform: scale(1.15); }
+    .glow-color.red    { background: #ef4444; box-shadow: 0 0 12px #ef4444; }
+    .glow-color.blue   { background: #3b82f6; box-shadow: 0 0 12px #3b82f6; }
+    .glow-color.green  { background: #22c55e; box-shadow: 0 0 12px #22c55e; }
+    .glow-color.yellow { background: #facc15; box-shadow: 0 0 12px #facc15; }
+    .glow-color.purple { background: #a855f7; box-shadow: 0 0 12px #a855f7; }
+    .glow-color.xmas {
+      background: linear-gradient(90deg, #ff3b3b 25%, #3bff5e 75%);
+      box-shadow: 0 0 12px #ff3b3b, 0 0 12px #3bff5e;
+      animation: xmasSwatch 1.2s infinite alternate;
+    }
+    @keyframes xmasSwatch {
+      0% { opacity: 0.7; }
+      100% { opacity: 1; }
+    }
+    .glow-close {
+      margin-top: 15px; padding: 8px 20px;
+      background: #d9812e; border: none; border-radius: 8px;
+      color: #1d1204; font-weight: bold; cursor: pointer;
+    }
+    .glow-fire {
+      width: 100%; margin: 0 0 4px; padding: 10px;
+      background: linear-gradient(180deg, #7a5cff, #5a3ee0);
+      border: none; border-radius: 8px;
+      color: #fff; font-weight: bold; cursor: pointer; font-size: 14px;
+    }
+    .glow-fire:disabled { background: #4a4f58; color: #9aa1ab; cursor: not-allowed; }
+
+    .particle {
+      position: fixed; background: white; border-radius: 50%; pointer-events: none;
+      animation: flyOut 0.6s forwards; z-index: 20;
+    }
+    @keyframes flyOut { to { transform: translateY(-120px) scale(0); opacity: 0; } }
+      /* ===== Гроза на пиратском фоне ===== */
+    .storm-flash {
+      position: fixed; inset: 0; z-index: 4; pointer-events: none; opacity: 0;
+      background: linear-gradient(180deg, rgba(255,255,255,0.95) 0%, rgba(190,220,255,0.8) 60%, rgba(140,190,255,0.6) 100%);
+    }
+    .storm-flash.blink { animation: stormBlink 1.3s ease-out forwards; }
+    @keyframes stormBlink {
+      0% { opacity: 0; } 7% { opacity: 1; } 13% { opacity: 0.1; }
+      20% { opacity: 0.9; } 27% { opacity: 0; } 55% { opacity: 0.55; } 62% { opacity: 0; } 100% { opacity: 0; }
+    }
+    .lightning-bolt {
+      position: fixed; z-index: 5; pointer-events: none;
+      font-size: 110px; line-height: 1; filter: drop-shadow(0 0 20px #cfe8ff);
+      animation: boltFade 1.2s ease-out forwards;
+    }
+    @keyframes boltFade {
+      0% { opacity: 0; transform: scale(0.7); }
+      10% { opacity: 1; transform: scale(1); }
+      35% { opacity: 0.2; } 45% { opacity: 0.9; }
+      100% { opacity: 0; transform: scale(1.05); }
+    }
+    .rain-drop {
+      position: fixed; width: 2px; height: 15px; z-index: 4; pointer-events: none;
+      background: linear-gradient(rgba(170,210,255,0), rgba(170,210,255,0.65));
+      animation: rainFall linear forwards;
+    }
+    @keyframes rainFall { to { transform: translateY(112vh); } }
+
+    /* ===== Скин-подарок (квадратная кнопка) ===== */
+    .skin-gift {
+      background: radial-gradient(circle at 35% 30%, #ff758f, #d43a52 60%, #8f1e30) !important;
+      color: white;
+      border-radius: 10px;
+      box-shadow: 0 16px 32px rgba(0,0,0,0.45), 0 0 34px rgba(255,105,135,0.5);
+    }
+    .skin-gift .btn-text { visibility: hidden; }
+    .skin-gift::before, .skin-gift::after {
+      content: ""; position: absolute; z-index: 2; opacity: 0.92;
+      background: linear-gradient(180deg, #ffe08a, #e8b53e);
+      box-shadow: 0 0 6px rgba(255,220,120,0.6);
+    }
+    .skin-gift::before { top: 50%; left: 0; width: 100%; height: 15px; transform: translateY(-50%); }
+    .skin-gift::after  { top: 0; left: 50%; width: 15px; height: 100%; transform: translateX(-50%); background: linear-gradient(90deg, #ffe08a, #e8b53e); }
+    .skin-gift .gift-bow {
+      position: absolute; top: -6px; left: 50%; transform: translateX(-50%);
+      font-size: 54px; line-height: 1; z-index: 4;
+      filter: drop-shadow(0 3px 6px rgba(0,0,0,0.45));
+    }
+    @media (max-width: 700px) {
+      .skin-gift { border-radius: 8px; }
+      .skin-gift::before { height: 11px; }
+      .skin-gift::after { width: 11px; }
+      .skin-gift .gift-bow { font-size: 38px; top: -4px; }
+    }
+
+    /* ===== Мини-игра ===== */
+    .mini-overlay {
+      position: fixed; inset: 0; z-index: 60;
+      background: rgba(5, 7, 14, 0.88);
+      display: none; align-items: center; justify-content: center;
+      
+    }
+    .mini-overlay.open { display: flex; }
+    .mini-panel {
+      width: min(92vw, 420px);
+      background: rgba(22, 24, 38, 0.97);
+      border: 2px solid #ffb340;
+      border-radius: 18px; padding: 22px;
+      text-align: center;
+    }
+    .mini-panel h2 { margin: 0 0 10px; font-size: 22px; color: #ffd166; letter-spacing: 1px; }
+    .mini-panel p { margin: 6px 0; font-size: 14px; color: #dbe4ee; }
+    .mini-prizes { font-size: 13px; color: #9fb0c0; line-height: 1.6; }
+    .mini-btn {
+      margin-top: 14px; padding: 11px 30px;
+      background: linear-gradient(180deg, #7a5cff, #5a3ee0);
+      border: none; border-radius: 10px;
+      color: #fff; font-weight: bold; font-size: 16px; cursor: pointer;
+      transition: transform 0.1s;
+    }
+    .mini-btn:active { transform: scale(0.95); }
+    .mini-timerbar {
+      width: 100%; height: 10px; border-radius: 6px;
+      background: rgba(255,255,255,0.12); overflow: hidden; margin-bottom: 12px;
+    }
+    #mini-fill {
+      height: 100%; width: 100%; border-radius: 6px;
+      background: linear-gradient(90deg, #ffd166, #ff6b6b);
+      transition: width 0.1s linear;
+    }
+    #mini-arena {
+      position: relative; height: 280px;
+      background: radial-gradient(circle at 50% 30%, rgba(120,90,255,0.18), rgba(0,0,0,0.25));
+      border-radius: 12px; overflow: hidden;
+    }
+    #mini-gift {
+      position: absolute; width: 74px; height: 74px;
+      font-size: 44px; line-height: 1;
+      background: rgba(255,255,255,0.1); border: 2px solid rgba(255,209,102,0.8);
+      border-radius: 14px; cursor: pointer;
+      transition: left 0.12s ease, top 0.12s ease, transform 0.08s;
+      touch-action: manipulation;
+    }
+    #mini-gift:active { transform: scale(0.88); }
+    #mini-count { margin-top: 10px; font-size: 16px; font-weight: bold; color: #ffd166; }
+    /* ===== Достижения ===== */
+    #ach-btn {
+      position: fixed; left: 15px; bottom: 155px; z-index: 40;
+      width: 58px; height: 58px;
+      background: rgba(30,32,44,0.85);
+      border: 2px solid rgba(255,215,64,0.55);
+      border-radius: 50%;
+      color: white; font-size: 26px;
+      cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      
+      transition: transform 0.15s, background 0.15s;
+    }
+    #ach-btn:hover { background: rgba(60,64,84,0.8); transform: scale(1.07); }
+    #ach-btn.pulse { animation: achPulse 1.6s infinite; }
+    @keyframes achPulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(255,215,64,0.6); }
+      50% { box-shadow: 0 0 0 12px rgba(255,215,64,0); }
+    }
+    .ach-overlay {
+      position: fixed; inset: 0; z-index: 70;
+      background: rgba(5, 7, 14, 0.9);
+      display: none; align-items: center; justify-content: center;
+      
+    }
+    .ach-overlay.open { display: flex; }
+    .ach-panel {
+      width: min(92vw, 460px);
+      max-height: 86vh; overflow-y: auto;
+      background: rgba(22, 24, 38, 0.97);
+      border: 2px solid #ffd166;
+      border-radius: 18px; padding: 20px;
+    }
+    .ach-panel h2 { margin: 4px 0 8px; text-align: center; }
+    .ach-card {
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 12px; padding: 12px 14px; margin: 10px 0;
+    }
+    .ach-card.done { border-color: #ffd166; background: rgba(255,215,102,0.08); }
+    .ach-title { font-weight: bold; font-size: 16px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .ach-badge {
+      font-size: 12px; border-radius: 8px; padding: 2px 8px;
+      font-weight: bold; white-space: nowrap;
+      color: #fff; background: rgba(255,255,255,0.12);
+    }
+    .ach-card.done .ach-badge { color: #1a1c28; background: #ffd166; }
+    .ach-desc { font-size: 13px; color: #b7bec9; margin: 6px 0 8px; }
+    .ach-reward { font-size: 13px; color: #7fe3a8; margin-top: 6px; }
+    .ach-bar { height: 10px; background: rgba(255,255,255,0.12); border-radius: 6px; overflow: hidden; }
+    .ach-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #ffb340, #ffd166); transition: width 0.4s; }
+    .ach-card.done .ach-fill { background: linear-gradient(90deg, #7fe3a8, #ffd166); }
+    .ach-progress-label { font-size: 12px; color: #9aa1ab; margin: 5px 0 4px; display: flex; justify-content: space-between; }
+    .ach-stats {
+      font-size: 13px; color: #b7bec9;
+      background: rgba(255,255,255,0.04);
+      border-radius: 12px; padding: 10px 12px; margin-top: 12px;
+    }
+    .ach-stats .stat-row { display: flex; justify-content: space-between; padding: 3px 0; }
+    .ach-stats .stat-row b { color: #fff; }
+    .ach-close-btn {
+      margin-top: 14px; width: 100%; padding: 10px;
+      border: none; border-radius: 10px;
+      background: #ffd166; color: #1a1c28;
+      font-weight: bold; cursor: pointer; font-size: 15px;
+    }
+
+    /* тосты достижений */
+    .toast-wrap {
+      position: fixed; top: 14px; left: 50%; transform: translateX(-50%);
+      z-index: 90; display: flex; flex-direction: column; gap: 8px;
+      pointer-events: none; align-items: center;
+    }
+    .toast {
+      background: linear-gradient(135deg, #2b2e44, #3a2f1e);
+      border: 2px solid #ffd166; color: #fff;
+      padding: 10px 18px; border-radius: 14px;
+      font-weight: bold; font-size: 15px;
+      box-shadow: 0 6px 24px rgba(0,0,0,0.5);
+      animation: toastIn 0.4s ease, toastOut 0.5s ease 3.4s forwards;
+    }
+    @keyframes toastIn { from { opacity: 0; transform: translateY(-16px); } }
+    @keyframes toastOut { to { opacity: 0; transform: translateY(-16px); } }
+
+    /* гирлянды за достижение «Новый год!» */
+    #garland-deco {
+      position: fixed; top: 0; left: 0; width: 100%; height: 100px;
+      z-index: 5; pointer-events: none; display: none;
+    }
+    #garland-deco.show { display: block; }
+    #garland-deco .gdl {
+      position: absolute; left: -4%; width: 108%; height: 70px; overflow: visible;
+    }
+    #garland-deco .gdl svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+    #garland-deco .g-bulb {
+      position: absolute; width: 12px; height: 12px; border-radius: 50%;
+      box-shadow: 0 0 8px currentColor, 0 0 18px currentColor;
+      animation: gBulbGlow 1.6s infinite alternate;
+    }
+    @keyframes gBulbGlow { from { opacity: 0.55; } to { opacity: 1; } }
+
+    /* скин «Кубик GD» */
+    #click-btn.skin-cube {
+      border-radius: 16px;
+      background: linear-gradient(160deg, #46d84a 0%, #2fb43a 55%, #1b8326 100%);
+      border: 5px solid #0d3d14;
+      box-shadow: inset -7px -7px 0 rgba(0,0,0,0.28), inset 6px 6px 0 rgba(255,255,255,0.2), 0 10px 26px rgba(0,0,0,0.45);
+    }
+    #click-btn.skin-cube .btn-text {
+      visibility: visible;
+      position: absolute; bottom: 24px; left: 0; right: 0;
+      color: #eaffe6; font-size: 26px;
+      text-shadow: 2px 3px 0 rgba(0,0,0,0.6);
+    }
+    #click-btn.skin-cube.shine::after { border-radius: 16px; }
+    .cube-face {
+      position: absolute; top: 21%; left: 50%; transform: translateX(-50%);
+      display: flex; gap: 22px; z-index: 2;
+    }
+    .cube-eye {
+      width: 26px; height: 38px; background: #fff;
+      border: 3px solid #0d3d14; border-radius: 8px; position: relative;
+      animation: cubeBlink 4s infinite;
+    }
+    .cube-eye::after {
+      content: ""; position: absolute; bottom: 4px; left: 50%;
+      transform: translateX(-50%);
+      width: 12px; height: 16px; background: #0d3d14; border-radius: 4px;
+    }
+    .cube-mouth {
+      position: absolute; top: 52%; left: 50%; transform: translateX(-50%);
+      width: 86px; height: 14px; background: #0d3d14; border-radius: 8px; z-index: 2;
+    }
+    @keyframes cubeBlink { 0%, 94%, 100% { transform: scaleY(1); } 96% { transform: scaleY(0.1); } }
+
+    /* скин «Бриллиант» */
+    #click-btn.skin-diamond {
+      background: linear-gradient(160deg, #c9f1ff 0%, #7fd8f8 28%, #38a5e6 58%, #1668bb 82%, #57b9ec 100%);
+      box-shadow: 0 16px 32px rgba(0,40,90,0.5), 0 0 34px rgba(130,225,255,0.55),
+        inset 0 -14px 30px rgba(0,60,130,0.35), inset 0 10px 20px rgba(255,255,255,0.55);
+      overflow: hidden;
+    }
+    #click-btn.skin-diamond .btn-text { visibility: hidden; }
+    .gem {
+      position: absolute; top: 13%; left: 50%;
+      transform: translateX(-50%);
+      width: 60%; height: 54%;
+      clip-path: polygon(50% 0%, 92% 30%, 100% 42%, 76% 100%, 24% 100%, 0% 42%, 8% 30%);
+      background: linear-gradient(150deg, #f0fdff 0%, #aeeaff 25%, #5cc0f2 55%, #2b8ed1 78%, #d6f6ff 100%);
+      filter: drop-shadow(0 0 22px rgba(160,230,255,0.95));
+      z-index: 2;
+    }
+    .gem::before {
+      content: ""; position: absolute; left: 19%; top: 10%; width: 62%; height: 36%;
+      background: linear-gradient(120deg, rgba(255,255,255,0.95) 0%, rgba(200,244,255,0.35) 48%, rgba(255,255,255,0.8) 100%);
+      clip-path: polygon(50% 0%, 100% 50%, 50% 100%, 0% 50%);
+    }
+    .gem-facet {
+      position: absolute; inset: 0;
+      background: linear-gradient(115deg, transparent 40%, rgba(255,255,255,0.9) 50%, transparent 60%);
+      animation: gemSheen 2.4s linear infinite;
+    }
+    .gem-facet.f2 {
+      animation-delay: 1.2s;
+      background: linear-gradient(115deg, transparent 46%, rgba(255,255,255,0.55) 50%, transparent 54%);
+    }
+    @keyframes gemSheen {
+      0% { transform: translateX(-75%); }
+      100% { transform: translateX(75%); }
+    }
+    .dspark {
+      position: absolute; z-index: 3; color: #ffffff; font-style: normal;
+      text-shadow: 0 0 8px rgba(200,245,255,1), 0 0 18px rgba(130,215,255,0.95);
+      animation: sparkTwinkle 1.8s ease-in-out infinite;
+      pointer-events: none;
+    }
+    .dspark.s1 { top: 6%; left: 20%; font-size: 22px; }
+    .dspark.s2 { top: 18%; right: 15%; font-size: 28px; animation-delay: 0.6s; }
+    .dspark.s3 { bottom: 28%; left: 13%; font-size: 18px; animation-delay: 1.1s; }
+    @keyframes sparkTwinkle {
+      0%, 100% { opacity: 0.15; transform: scale(0.6) rotate(0deg); }
+      50% { opacity: 1; transform: scale(1.15) rotate(20deg); }
+    }
+
+    /* улучшенная мини-игра */
+    .mini-gift2 {
+      position: absolute; width: 70px; height: 70px;
+      font-size: 42px; line-height: 1;
+      background: rgba(255,255,255,0.1); border: 2px solid rgba(255,209,102,0.8);
+      border-radius: 14px; cursor: pointer; touch-action: manipulation;
+      will-change: transform;
+      animation: giftPop 0.25s ease;
+    }
+    .mini-gift2:active { transform: scale(0.85); }
+    .mini-gift2.gold {
+      width: 58px; height: 58px; font-size: 36px;
+      border-color: #ffe082; border-radius: 50%;
+      box-shadow: 0 0 18px rgba(255,215,64,0.8);
+      animation: giftPop 0.25s ease, goldPulse 0.8s infinite alternate;
+    }
+    @keyframes giftPop { from { transform: scale(0.2); opacity: 0; } }
+    @keyframes goldPulse { from { opacity: 0.78; } to { opacity: 1; } }
+    .mini-burst {
+      position: fixed; width: 14px; height: 14px; border-radius: 50%;
+      pointer-events: none; z-index: 65;
+      background: radial-gradient(circle, rgba(255,255,255,0.9), rgba(255,255,255,0) 70%);
+      transform: translate(-50%, -50%);
+      animation: miniBurst 0.45s ease-out forwards;
+    }
+    .mini-burst.gold { background: radial-gradient(circle, rgba(255,215,64,0.95), rgba(255,215,64,0) 70%); }
+    @keyframes miniBurst {
+      from { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+      to { opacity: 0; transform: translate(-50%, -50%) scale(7); }
+    }
+
+    .mini-gift2.bomb {
+      width: 62px; height: 62px; font-size: 36px;
+      border-color: rgba(255,90,60,0.9); border-radius: 50%;
+      background: radial-gradient(circle at 40% 35%, rgba(255,110,70,0.5), rgba(35,18,10,0.9));
+      box-shadow: 0 0 14px rgba(255,90,50,0.55);
+      animation: giftPop 0.25s ease, bombPulse 0.7s infinite alternate;
+    }
+    @keyframes bombPulse { from { opacity: 0.8; } to { opacity: 1; } }
+    .mini-gift2.mega {
+      width: 64px; height: 64px; font-size: 38px;
+      border-color: rgba(120,255,220,0.95); border-radius: 50%;
+      background: radial-gradient(circle at 40% 35%, rgba(90,240,200,0.35), rgba(18,58,52,0.85));
+      box-shadow: 0 0 22px rgba(90,255,210,0.75);
+      animation: giftPop 0.25s ease, megaShine 1.1s infinite alternate;
+    }
+    @keyframes megaShine { from { opacity: 0.85; } to { opacity: 1; } }
+    .mini-burst.bomb { background: radial-gradient(circle, rgba(255,120,60,0.95), rgba(255,120,60,0) 70%); }
+    .mini-burst.mega { background: radial-gradient(circle, rgba(120,255,220,0.95), rgba(120,255,220,0) 70%); }
+    .mini-arena.shake { animation: miniShake 0.35s ease; }
+    @keyframes miniShake {
+      0%, 100% { transform: translate(0, 0); }
+      20% { transform: translate(-5px, 2px); }
+      40% { transform: translate(5px, -2px); }
+      60% { transform: translate(-3px, -2px); }
+      80% { transform: translate(3px, 2px); }
+    }
+    .mini-best { font-size: 13px; color: #9fb0c0; margin-top: 6px; }
+    #mini-count.combo-hot { color: #7dffce; text-shadow: 0 0 10px rgba(120,255,210,0.8); }
+    .float-num.bomb-num { color: #ff7a5c; font-size: 27px; }
+    .float-num.mega-num { color: #7dffce; font-size: 30px; }
+
+    /* улучшения новогоднего декора */
+    .bg-gift {
+      position: absolute; border-radius: 4px; z-index: 2;
+      box-shadow: inset 0 3px 6px rgba(255,255,255,0.25), 0 2px 4px rgba(0,0,0,0.3);
+    }
+    .bg-gift::before {
+      content: ""; position: absolute; left: 50%; transform: translateX(-50%);
+      top: 0; bottom: 0; width: 4px; background: rgba(255,215,64,0.85);
+    }
+    .bg-gift::after {
+      content: ""; position: absolute; top: -5px; left: 50%; transform: translateX(-50%);
+      width: 12px; height: 7px;
+      border: 2px solid rgba(255,215,64,0.9); border-bottom: none;
+      border-radius: 50% 50% 0 0;
+    }
+    .moon {
+      position: absolute; top: 5%; right: 8%;
+      width: 52px; height: 52px; border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #fffde7, #efe4a0 65%, #c9b95c);
+      box-shadow: 0 0 34px rgba(255,250,200,0.55);
+      z-index: 1;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="background-layer" id="bg-layer"></div>
+
+  <div class="game-container">
+    <h1>Новогодний Кликер 🎄  </h1>
+
+    <div class="stats-grid">
+      <div class="stat-box">
+        <div class="stat-label">Баланс</div>
+        <div class="stat-value" id="money">0</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-label">За клик</div>
+        <div class="stat-value" id="perClick">1</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-label">Авто/сек</div>
+        <div class="stat-value" id="autoIncome">0</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-label">Скин</div>
+        <div style="font-size:14px; margin-top:4px;" id="skins-status">Базовый</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-label">Фон</div>
+        <div style="font-size:14px; margin-top:4px;" id="bg-status">Новогодний</div>
+      </div>
+    </div>
+
+    <button id="click-btn" class="skin-green" onclick="handleClick()">
+      <span class="btn-text">КЛИК</span>
+    </button>
+  </div>
+
+  <button id="shop-btn" title="Магазин" onclick="toggleShop()">🛒</button>
+
+  <div class="shop-panel" id="shop-panel">
+    <button id="shop-close" onclick="toggleShop()">✕ Закрыть</button>
+    <h2>Магазин</h2>
+
+    <h3>Скины</h3>
+    <div class="skins-list">
+      <button class="skin-choice-btn selected" id="btn-skin-green" onclick="buySkin('skin-green')">Базовый</button>
+      <button class="skin-choice-btn" id="btn-skin-blue" onclick="buySkin('skin-blue')">Синий (500$)</button>
+      <button class="skin-choice-btn" id="btn-skin-royal" onclick="buySkin('skin-royal')">Королевский (2500$)</button>
+      <button class="skin-choice-btn" id="btn-skin-xmas" onclick="buySkin('skin-xmas')">Новогодний (10000$)</button>
+
+<button class="skin-choice-btn" id="btn-skin-forest" onclick="buySkin('skin-forest')">Лесной (20000$)</button>
+      <button class="skin-choice-btn" id="btn-skin-sea" onclick="buySkin('skin-sea')">Морской (40000$)</button>
+      <button class="skin-choice-btn" id="btn-skin-pirate" onclick="buySkin('skin-pirate')">Пиратский (67000$)</button>
+      <button class="skin-choice-btn" id="btn-skin-diamond" onclick="buySkin('skin-diamond')">💎 Бриллиант (200000$)</button>
+      <button class="skin-choice-btn" id="btn-skin-gift" onclick="buySkin('skin-gift')" disabled>🎁 Подарочный (мини-игра)</button>
+      <button class="skin-choice-btn" id="btn-skin-cube" onclick="buySkin('skin-cube')" disabled>🧊 Кубик GD (достижение)</button>
+    </div>
+
+    <h3>Улучшения</h3>
+    <div class="upgrade-card">
+      <div class="upgrade-name">+1 к силе клика</div>
+      <div class="upgrade-price"><span id="cost-click-1">50</span>$</div>
+      <button class="buy-btn" id="buy-click-1" onclick="upgrade('click-1')">Купить</button>
+    </div>
+    <div class="upgrade-card">
+      <div class="upgrade-name">+5 к силе клика</div>
+      <div class="upgrade-price"><span id="cost-click-5">250</span>$</div>
+      <button class="buy-btn" id="buy-click-5" onclick="upgrade('click-5')">Купить</button>
+    </div>
+    <div class="upgrade-card">
+      <div class="upgrade-name">+10 к силе клика</div>
+      <div class="upgrade-price"><span id="cost-click-10">1000</span>$</div>
+      <button class="buy-btn" id="buy-click-10" onclick="upgrade('click-10')">Купить</button>
+    </div>
+    <div class="upgrade-card">
+      <div class="upgrade-name">+25 к силе клика</div>
+      <div class="upgrade-price"><span id="cost-click-25">2500</span>$</div>
+      <button class="buy-btn" id="buy-click-25" onclick="upgrade('click-25')">Купить</button>
+    </div>
+    <div class="upgrade-card">
+      <div class="upgrade-name">+50 к силе клика</div>
+      <div class="upgrade-price"><span id="cost-click-50">8000</span>$</div>
+      <button class="buy-btn" id="buy-click-50" onclick="upgrade('click-50')">Купить</button>
+    </div>
+    <div class="upgrade-card">
+      <div class="upgrade-name">+1 Авто/сек</div>
+      <div class="upgrade-price"><span id="cost-auto-1">100</span>$</div>
+      <button class="buy-btn" id="buy-auto-1" onclick="upgrade('auto-1')">Купить</button>
+    </div>
+    <div class="upgrade-card">
+      <div class="upgrade-name">+5 Авто/сек</div>
+      <div class="upgrade-price"><span id="cost-auto-5">500</span>$</div>
+      <button class="buy-btn" id="buy-auto-5" onclick="upgrade('auto-5')">Купить</button>
+    </div>
+    <div class="upgrade-card">
+      <div class="upgrade-name">+10 Авто/сек</div>
+      <div class="upgrade-price"><span id="cost-auto-10">2000</span>$</div>
+      <button class="buy-btn" id="buy-auto-10" onclick="upgrade('auto-10')">Купить</button>
+    </div>
+    <div class="upgrade-card">
+      <div class="upgrade-name">+20 Авто/сек</div>
+      <div class="upgrade-price"><span id="cost-auto-20">3500</span>$</div>
+      <button class="buy-btn" id="buy-auto-20" onclick="upgrade('auto-20')">Купить</button>
+    </div>
+    <div class="upgrade-card">
+      <div class="upgrade-name">+50 Авто/сек</div>
+      <div class="upgrade-price"><span id="cost-auto-50">12000</span>$</div>
+      <button class="buy-btn" id="buy-auto-50" onclick="upgrade('auto-50')">Купить</button>
+    </div>
+
+    <h3>Фоны</h3>
+    <div class="skins-list">
+      <button class="skin-choice-btn selected" id="btn-bg-xmas" onclick="buyBackground('bg-xmas')">Новогодний</button>
+      <button class="skin-choice-btn" id="btn-bg-forest" onclick="buyBackground('bg-forest')">Лесной (15000$)</button>
+      <button class="skin-choice-btn" id="btn-bg-sea" onclick="buyBackground('bg-sea')">Морской (30000$)</button>
+      <button class="skin-choice-btn" id="btn-bg-pirate" onclick="buyBackground('bg-pirate')">Пиратское море (100000$)</button>
+    </div>
+
+    <h3>Наборы</h3>
+    <div class="upgrade-card">
+      <div class="upgrade-name">Лесной набор</div>
+      <div class="upgrade-desc" style="font-size:12px;color:#9aa1ab;">Лесной скин + лесной фон</div>
+      <div class="upgrade-price"><span id="cost-bundle-forest">30000</span>$</div>
+      <button class="buy-btn" id="buy-bundle-forest" onclick="buyBundle('bundle-forest')">Купить</button>
+    </div>
+    <div class="upgrade-card">
+      <div class="upgrade-name">Морской набор</div>
+      <div class="upgrade-desc" style="font-size:12px;color:#9aa1ab;">Морской скин + морской фон</div>
+      <div class="upgrade-price"><span id="cost-bundle-sea">75000</span>$</div>
+      <button class="buy-btn" id="buy-bundle-sea" onclick="buyBundle('bundle-sea')">Купить</button>
+    </div>
+
+    <h3>Особое</h3>
+    <div class="upgrade-card">
+      <div class="upgrade-name">🎄   Новогодняя подсветка</div>
+      <div class="upgrade-desc" style="font-size:12px;color:#9aa1ab;">Кнопка светится красным и зелёным по очереди</div>
+      <div class="upgrade-price"><span id="cost-glow-xmas">250000</span>$</div>
+      <button class="buy-btn" id="buy-glow-xmas" onclick="buyXmasGlow()">Купить</button>
+    </div>
+    <div class="upgrade-card">
+      <div class="upgrade-name">🌈 Супер-подсветка</div>
+      <div class="upgrade-desc" style="font-size:12px;color:#9aa1ab;">Светится всеми 5 цветами сразу</div>
+      <div class="upgrade-price"><span id="cost-glow-super">500000</span>$</div>
+      <button class="buy-btn" id="buy-glow-super" onclick="buySuperGlow()">Купить</button>
+    </div>
+  </div>
+
+<button id="fs-btn" title="Полноэкранный режим" onclick="toggleFullscreen()">⛶</button>
+
+  <button class="side-btn" id="bg-off-btn" onclick="toggleBgOff()">
+    <span class="check" id="bgoff-check">✓</span>
+    <span>БЕЗ ФОНА</span>
+  </button>
+
+  <button class="side-btn" id="ldm-btn" onclick="toggleLDM()">
+    <span class="check" id="ldm-check">✓</span>
+    <span>LDM</span>
+  </button>
+
+  <button id="glow-btn" class="locked" title="Подсветка" onclick="toggleGlowMenu()">💡  </button>
+
+  <div class="glow-menu" id="glow-menu">
+    <h3>Подсветка кнопки</h3>
+    <p id="glow-hint">Откроется с 100 000$</p>
+    <button class="glow-fire" id="glow-fire" onclick="fireGlowNow()" disabled>Заряд: 0 / 100 000</button>
+    <div class="glow-colors">
+      <div class="glow-color red"    onclick="setGlowColor('red')"></div>
+      <div class="glow-color blue"   onclick="setGlowColor('blue')"></div>
+      <div class="glow-color green"  onclick="setGlowColor('green')"></div>
+      <div class="glow-color yellow" onclick="setGlowColor('yellow')"></div>
+      <div class="glow-color purple" onclick="setGlowColor('purple')"></div>
+      <div class="glow-color xmas" id="glow-xmas-swatch" style="display:none" onclick="setGlowColor('xmas')"></div>
+      <div class="glow-color super" id="glow-super-swatch" style="display:none" onclick="setGlowColor('super')"></div>
+    </div>
+    <button class="glow-close" onclick="toggleGlowMenu()">Готово</button>
+  </div>
+
+  <button id="ach-btn" title="Достижения" onclick="toggleAch()">🏆</button>
+
+  <div class="ach-overlay" id="ach-overlay">
+    <div class="ach-panel">
+      <h2>🏆 Достижения</h2>
+      <div id="ach-list"></div>
+      <div class="ach-stats" id="ach-stats"></div>
+      <button class="ach-close-btn" onclick="toggleAch()">Закрыть</button>
+    </div>
+  </div>
+
+  <!-- Мини-игра -->
+  <div class="mini-overlay" id="mini-overlay">
+    <div class="mini-panel">
+      <div id="mini-screen-start">
+        <h2>🎁 Мини-игра «Поймай подарок»</h2>
+        <p>10 секунд — лови подарки кликом! 🌟 Золотой — +2 очка, 💎 Мега (очень редкий) — +3 очка, 💣 Бомба отнимает 2!</p>
+        <p class="mini-prizes">5 пойманных — 5 000$<br>10 пойманных — ещё 10 000$<br>20 пойманных — уникальный скин кнопки «Подарок» 🎁</p>
+        <div class="mini-best" id="mini-best">Рекорд: 0</div><button class="mini-btn" id="mini-start">Играть!</button>
+      </div>
+      <div id="mini-screen-game" style="display:none">
+        <div class="mini-timerbar"><div id="mini-fill"></div></div>
+        <div id="mini-arena"><button id="mini-gift">🎁</button></div>
+        <div id="mini-count">Поймано: 0 / 20</div>
+      </div>
+      <div id="mini-screen-end" style="display:none">
+        <h2>🎉 Результат</h2>
+        <p id="mini-result-text"></p>
+        <button class="mini-btn" id="mini-close">Отлично!</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let money = 0;
+    let perClick = 1;
+    let autoIncome = 0;
+    let ldm = false;
+    let bgHidden = false;
+    let glowUnlocked = false;
+    let glowColor = null;
+    let xmasGlowBought = false;
+    let superGlowBought = false;
+    let earnedSince = 0;      /* сколько заработано с последнего срабатывания подсветки */
+    const GLOW_CHARGE = 100000;
+    let glowActive = false;
+    let pirateCannonTimer = null;
+    let stormTimer = null;
+    let miniNextAt = Date.now() + 1500;
+    let miniOpen = false, miniPlaying = false, miniCatches = 0, miniEndTimer = null, miniMoveTimer = null;
+    let miniCombo = 0, miniBest = 0, miniSpawnTimer = null, miniRafId = null, miniLastFrame = 0, miniRoundStart = 0, arenaW = 0, arenaH = 0;
+    let isMobile = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent) || window.innerWidth < 700;
+    let totalClicks = 0;
+    let clickMult = 1;
+    let totalEarned = 0;
+    let achDirty = false;
+    let achDone = { godClick: false, shopper: false, newyear: false };
+    let miniGifts = [];
+    let miniPhysTimer = null;
+    const SHOP_SKINS = ['skin-green', 'skin-blue', 'skin-royal', 'skin-xmas', 'skin-forest', 'skin-sea', 'skin-pirate', 'skin-diamond'];
+
+    /* ===== Плюшки: звуки и вибрация ===== */
+    let audioCtx = null;
+    function sound(freq, dur, type, vol) {
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+        o.type = type || 'square'; o.frequency.value = freq;
+        g.gain.setValueAtTime(vol || 0.05, audioCtx.currentTime);
+        g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+        o.connect(g); g.connect(audioCtx.destination);
+        o.start(); o.stop(audioCtx.currentTime + dur);
+      } catch (e) {}
+    }
+
+    const costs = {
+      'click-1': 50, 'click-5': 250, 'click-10': 1000, 'click-25': 2500, 'click-50': 8000,
+      'auto-1': 100, 'auto-5': 500, 'auto-10': 2000, 'auto-20': 3500, 'auto-50': 12000
+    };
+    const costGrowth = {
+      'click-1': 1.35, 'click-5': 1.4, 'click-10': 1.45, 'click-25': 1.5, 'click-50': 1.55,
+      'auto-1': 1.5, 'auto-5': 1.55, 'auto-10': 1.6, 'auto-20': 1.65, 'auto-50': 1.7
+    };
+    const upgradeEffect = {
+      'click-1': 1, 'click-5': 5, 'click-10': 10, 'click-25': 25, 'click-50': 50,
+      'auto-1': 1, 'auto-5': 5, 'auto-10': 10, 'auto-20': 20, 'auto-50': 50
+    };
+
+    const skins = {
+      'skin-green': { bought: true, price: 0 },
+      'skin-blue': { bought: false, price: 500 },
+      'skin-royal': { bought: false, price: 2500 },
+      'skin-xmas': { bought: false, price: 10000 },
+      'skin-forest': { bought: false, price: 20000 },
+      'skin-sea': { bought: false, price: 40000 },
+      'skin-pirate': { bought: false, price: 67000 },
+      'skin-diamond': { bought: false, price: 200000 },
+      'skin-gift': { bought: false, price: 0, onlyMinigame: true },
+      'skin-cube': { bought: false, price: 0, onlyAchievement: true }
+    };
+    let currentSkin = 'skin-green';
+
+    const backgrounds = {
+      'bg-xmas': { bought: true, price: 0 },
+      'bg-forest': { bought: false, price: 15000 },
+      'bg-sea': { bought: false, price: 30000 },
+      'bg-pirate': { bought: false, price: 100000 }
+    };
+    let currentBackground = 'bg-xmas';
+
+    const bundles = {
+      'bundle-forest': { price: 30000, items: ['skin-forest', 'bg-forest'] },
+      'bundle-sea': { price: 75000, items: ['skin-sea', 'bg-sea'] }
+    };
+
+    const skinNames = {
+      'skin-green': 'Базовый', 'skin-blue': 'Синий', 'skin-royal': 'Королевский',
+      'skin-xmas': 'Новогодний', 'skin-forest': 'Лесной', 'skin-sea': 'Морской',
+      'skin-pirate': 'Пиратский', 'skin-diamond': '💎 Бриллиант', 'skin-gift': '🎁 Подарочный',
+      'skin-cube': '🧊 Кубик GD'
+    };
+    const bgNames = { 'bg-xmas': 'Новогодний', 'bg-forest': 'Лесной', 'bg-sea': 'Морской', 'bg-pirate': 'Пиратское море' };
+
+    const glowColors = {
+      'red': '#ef4444', 'blue': '#3b82f6', 'green': '#22c55e',
+      'yellow': '#facc15', 'purple': '#a855f7'
+    };
+
+    const allItems = Object.assign({}, skins, backgrounds);
+
+    /* Кэш DOM-элементов */
+    const el = {};
+    function cacheEls() {
+      ['money','perClick','autoIncome','skins-status','bg-status','click-btn','bg-layer',
+       'ldm-btn','bg-off-btn','fs-btn','glow-btn','glow-menu','glow-hint','glow-xmas-swatch',
+       'cost-glow-xmas','buy-glow-xmas','cost-glow-super','buy-glow-super','glow-super-swatch'].forEach(k => el[k] = document.getElementById(k));
+      for (const key in costs) {
+        el['cost-' + key] = document.getElementById('cost-' + key);
+        el['buy-' + key] = document.getElementById('buy-' + key);
+      }
+      for (const key in skins) el['btn-skin-' + key.replace('skin-','')] = document.getElementById('btn-skin-' + key.replace('skin-',''));
+      for (const key in backgrounds) el['btn-bg-' + key.replace('bg-','')] = document.getElementById('btn-bg-' + key.replace('bg-',''));
+
+for (const key in bundles) {
+        el['cost-' + key] = document.getElementById('cost-' + key);
+        el['buy-' + key] = document.getElementById('buy-' + key);
+      }
+    }
+
+    /* ===== Сохранение и загрузка ===== */
+    const SAVE_KEY = 'ny_clicker_save_v3';
+    function save() {
+      try {
+        localStorage.setItem(SAVE_KEY, JSON.stringify({
+          money, perClick, autoIncome, ldm, bgHidden,
+          glowUnlocked, glowColor, xmasGlowBought, superGlowBought, earnedSince, glowActive,
+          currentSkin, currentBackground,
+          totalClicks, clickMult, totalEarned, achDone, miniBest,
+          skins, backgrounds
+        }));
+      } catch (e) {}
+    }
+    function load() {
+      try {
+        const raw = localStorage.getItem(SAVE_KEY);
+        if (!raw) return;
+        const s = JSON.parse(raw);
+        money = s.money || 0;
+        perClick = s.perClick || 1;
+        autoIncome = s.autoIncome || 0;
+        ldm = !!s.ldm;
+        bgHidden = !!s.bgHidden;
+        glowUnlocked = !!s.glowUnlocked;
+        glowColor = s.glowColor || null;
+        xmasGlowBought = !!s.xmasGlowBought;
+        superGlowBought = !!s.superGlowBought;
+        earnedSince = s.earnedSince || 0;
+        glowActive = !!s.glowActive;
+        currentSkin = s.currentSkin || 'skin-green';
+        currentBackground = s.currentBackground || 'bg-xmas';
+        totalClicks = s.totalClicks || 0;
+        miniBest = s.miniBest || 0;
+        clickMult = s.clickMult || 1;
+        totalEarned = s.totalEarned || 0;
+        if (s.achDone) {
+          achDone.godClick = !!s.achDone.godClick;
+          achDone.shopper = !!s.achDone.shopper;
+          achDone.newyear = !!s.achDone.newyear;
+        }
+        if (s.skins) for (const k in skins) if (s.skins[k]) skins[k].bought = !!s.skins[k].bought;
+        if (s.backgrounds) for (const k in backgrounds) if (s.backgrounds[k]) backgrounds[k].bought = !!s.backgrounds[k].bought;
+      } catch (e) {}
+    }
+
+    function init() {
+      cacheEls();
+      load();
+      if (achDone.newyear) showGarlands();
+      updateAchBtn();
+
+      try {
+        updateMoney();
+        if (bgHidden) {
+          el['bg-off-btn'].classList.add('active');
+          el['bg-layer'].style.display = 'none';
+        } else {
+          applyBackground(currentBackground);
+        }
+        if (ldm) {
+          el['ldm-btn'].classList.add('active');
+          document.querySelectorAll('.snowflake, .leaf-fall, .bubble, .fish-swim, .bird-fly, .bulb, .cannonball, .splash, .pirate-wave, .lightning-bolt, .rain-drop, .storm-flash')
+            .forEach(f => f.style.display = 'none');
+        }
+      } catch (e) { console.warn('Фон не отрисовался, но игра работает:', e); }
+
+      refreshShop();
+      setupPressEffect();
+      setInterval(autoTick, 1000);
+      setInterval(save, 5000);
+    }
+
+    /* ===== Фоны ===== */
+
+    function applyBackground(key) {
+      if (!backgrounds[key] || !backgrounds[key].bought) return;
+      currentBackground = key;
+      const layer = el['bg-layer'];
+      layer.innerHTML = '';
+      document.body.classList.remove('bg-xmas', 'bg-forest', 'bg-sea', 'bg-pirate');
+      stopPirateCannon();
+      if (key === 'bg-forest') {
+        document.body.classList.add('bg-forest');
+        generateForestDecor(layer);
+      } else if (key === 'bg-sea') {
+        document.body.classList.add('bg-sea');
+        generateSeaDecor(layer);
+      } else if (key === 'bg-pirate') {
+        document.body.classList.add('bg-pirate');
+        generatePirateDecor(layer);
+      } else {
+        document.body.classList.add('bg-xmas');
+        generateXmasDecor(layer);
+      }
+      updatePirateCannon();
+      updateStorm();
+      refreshShop();
+    }
+
+    function generateXmasDecor(layer) {
+      const colors = ['#ffeb3b', '#ff5252', '#4fc3f7', '#8bc34a', '#ff9800', '#e040fb'];
+      for (let g = 0; g < 3; g++) {
+        const garland = document.createElement('div');
+        garland.className = 'garland-string';
+        garland.style.top = (5 + g * 12) + '%';
+        garland.style.transform = 'rotate(' + (g % 2 === 0 ? -2 : 2) + 'deg)';
+        for (let b = 0; b < 18; b++) {
+          const bulb = document.createElement('div');
+          bulb.className = 'bulb';
+          bulb.style.left = (b * 5.4 + 1) + '%';
+          bulb.style.top = (10 + Math.random() * 16) + 'px';
+          bulb.style.background = colors[Math.floor(Math.random() * colors.length)];
+          bulb.style.animationDelay = (Math.random() * 1.5) + 's';
+          if (ldm) bulb.style.display = 'none';
+          garland.appendChild(bulb);
+        }
+        layer.appendChild(garland);
+      }
+      const baubleColors = ['#ff5252', '#ffd740', '#40c4ff', '#e040fb', '#69f0ae'];
+      for (let i = 0; i < 7; i++) {
+        const tree = document.createElement('div');
+        tree.className = 'tree-xmas';
+        tree.style.left = (2 + i * 14 + Math.random() * 4) + '%';
+
+tree.style.height = (130 + Math.random() * 50) + 'px';
+        for (let t = 0; t < 3; t++) {
+          const tier = document.createElement('div');
+          tier.className = 'tier t' + (t + 1);
+          tree.appendChild(tier);
+          const trunk = document.createElement('div');
+          trunk.className = 'trunk';
+          tree.appendChild(trunk);
+        }
+        const star = document.createElement('div');
+        star.className = 'star';
+        star.textContent = '⭐  ';
+        tree.appendChild(star);
+        [{left:'30%',bottom:'36px'},{left:'58%',bottom:'42px'},{left:'40%',bottom:'70px'},{left:'62%',bottom:'95px'}].forEach(p => {
+          const bauble = document.createElement('div');
+          bauble.className = 'bauble';
+          bauble.style.left = p.left;
+          bauble.style.bottom = p.bottom;
+          bauble.style.background = baubleColors[Math.floor(Math.random() * baubleColors.length)];
+          tree.appendChild(bauble);
+        });
+        layer.appendChild(tree);
+      }
+      const snowman = document.createElement('div');
+      snowman.className = 'snowman-bg';
+      layer.appendChild(snowman);
+      const moon = document.createElement('div');
+      moon.className = 'moon';
+      layer.appendChild(moon);
+      const giftColors = [['#c62828', '#8e0000'], ['#1565c0', '#0d3c7a'], ['#2e7d32', '#1b4d1f'], ['#6a1b9a', '#3d1057']];
+      for (let gi = 0; gi < 9; gi++) {
+        const gw = document.createElement('div');
+        gw.className = 'bg-gift';
+        const c = giftColors[gi % giftColors.length];
+        gw.style.background = 'linear-gradient(180deg, ' + c[0] + ', ' + c[1] + ')';
+        gw.style.left = (2 + gi * 11 + Math.random() * 5) + '%';
+        gw.style.bottom = (6 + Math.random() * 14) + 'px';
+        const gs = 18 + Math.random() * 16;
+        gw.style.width = gs + 'px';
+        gw.style.height = Math.round(gs * 0.85) + 'px';
+        layer.appendChild(gw);
+      }
+      for (let i = 0; i < 30; i++) {
+        const flake = document.createElement('div');
+        flake.className = 'snowflake';
+        flake.style.left = Math.random() * 100 + 'vw';
+        flake.style.animationDuration = (Math.random() * 3 + 2) + 's';
+        flake.style.opacity = Math.random();
+        if (ldm) flake.style.display = 'none';
+        layer.appendChild(flake);
+      }
+    }
+
+    function generateForestDecor(layer) {
+      for (let i = 0; i < 7; i++) {
+        const tree = document.createElement('div');
+        tree.className = 'tree-forest';
+        tree.style.left = (3 + i * 14 + Math.random() * 4) + '%';
+        tree.style.height = (90 + Math.random() * 60) + 'px';
+        layer.appendChild(tree);
+      }
+      for (let i = 0; i < 6; i++) {
+        const bush = document.createElement('div');
+        bush.className = 'bush';
+        bush.style.left = Math.random() * 90 + '%';
+        bush.style.width = (40 + Math.random() * 40) + 'px';
+        layer.appendChild(bush);
+      }
+      for (let i = 0; i < 4; i++) {
+        const bird = document.createElement('div');
+        bird.className = 'bird-fly';
+        bird.textContent = '🐦  ';
+        bird.style.top = (8 + Math.random() * 25) + '%';
+        bird.style.animationDuration = (18 + Math.random() * 14) + 's';
+        bird.style.animationDelay = (-Math.random() * 15) + 's';
+        if (ldm) bird.style.display = 'none';
+        layer.appendChild(bird);
+      }
+      const leafTypes = ['🍃  ', '🍂  ', '🌿  '];
+      for (let i = 0; i < 13; i++) {
+        const leaf = document.createElement('div');
+        leaf.className = 'leaf-fall';
+        leaf.textContent = leafTypes[Math.floor(Math.random() * leafTypes.length)];
+        leaf.style.left = Math.random() * 100 + 'vw';
+        leaf.style.animationDuration = (5 + Math.random() * 6) + 's';
+        leaf.style.animationDelay = (-Math.random() * 8) + 's';
+        if (ldm) leaf.style.display = 'none';
+        layer.appendChild(leaf);
+      }
+    }
+
+    function generateSeaDecor(layer) {
+      for (let i = 0; i < 5; i++) {
+        const coral = document.createElement('div');
+        coral.className = 'coral-deco';
+        coral.textContent = '🪸  ';
+        coral.style.left = (4 + i * 20 + Math.random() * 8) + '%';
+        coral.style.fontSize = (34 + Math.random() * 22) + 'px';
+        layer.appendChild(coral);
+      }
+      for (let i = 0; i < 4; i++) {
+        const weed = document.createElement('div');
+        weed.className = 'seaweed';
+        weed.textContent = '🌿  ';
+        weed.style.left = (10 + i * 24 + Math.random() * 6) + '%';
+        layer.appendChild(weed);
+      }
+      const fishTypes = ['🐠  ', '🐟  ', '🐡  ', '🦐  ', '🦑  ', '🐳  '];
+      for (let i = 0; i < 11; i++) {
+        const fish = document.createElement('div');
+        fish.className = 'fish-swim' + (i % 2 === 0 ? ' dir-left' : '');
+
+fish.textContent = fishTypes[Math.floor(Math.random() * fishTypes.length)];
+        fish.style.top = (10 + Math.random() * 60) + '%';
+        fish.style.fontSize = (20 + Math.random() * 14) + 'px';
+        fish.style.animationDuration = (10 + Math.random() * 14) + 's';
+        fish.style.animationDelay = (-Math.random() * 12) + 's';
+        if (ldm) fish.style.display = 'none';
+        layer.appendChild(fish);
+      }
+      for (let i = 0; i < 15; i++) {
+        const bubble = document.createElement('div');
+        bubble.className = 'bubble';
+        bubble.style.left = Math.random() * 100 + 'vw';
+        bubble.style.animationDuration = (4 + Math.random() * 5) + 's';
+        bubble.style.animationDelay = (-Math.random() * 6) + 's';
+        const size = (6 + Math.random() * 8) + 'px';
+        bubble.style.width = size;
+        bubble.style.height = size;
+        if (ldm) bubble.style.display = 'none';
+        layer.appendChild(bubble);
+      }
+    }
+
+    /* ===== Пиратский фон: корабль и пушки ===== */
+
+    function generatePirateDecor(layer) {
+      const sea = document.createElement('div');
+      sea.className = 'pirate-sea';
+      layer.appendChild(sea);
+      for (let i = 0; i < 8; i++) {
+        const w = document.createElement('div');
+        w.className = 'pirate-wave';
+        w.style.left = (i * 13 + Math.random() * 6) + '%';
+        w.style.bottom = (3 + Math.random() * 26) + '%';
+        w.style.animationDuration = (4 + Math.random() * 4) + 's';
+        w.style.animationDelay = (-Math.random() * 4) + 's';
+        if (ldm) w.style.display = 'none';
+        layer.appendChild(w);
+      }
+      const ship = document.createElement('div');
+      ship.className = 'ship';
+      ship.innerHTML = '<div class="flag">☠</div><div class="mast"></div>'
+        + '<div class="sail">☠</div><div class="hull"></div><div class="cannon"></div>';
+      layer.appendChild(ship);
+      for (let i = 0; i < 3; i++) {
+        const gull = document.createElement('div');
+        gull.className = 'bird-fly';
+        gull.textContent = '🦅  ';
+        gull.style.top = (5 + Math.random() * 20) + '%';
+        gull.style.animationDuration = (20 + Math.random() * 15) + 's';
+        gull.style.animationDelay = (-Math.random() * 15) + 's';
+        if (ldm) gull.style.display = 'none';
+        layer.appendChild(gull);
+      }
+    }
+
+    function updatePirateCannon() {
+      const need = currentBackground === 'bg-pirate' && !ldm && !bgHidden;
+      if (need && !pirateCannonTimer) pirateCannonTimer = setInterval(fireCannonball, 5000);
+      if (!need && pirateCannonTimer) { clearInterval(pirateCannonTimer); pirateCannonTimer = null; }
+    }
+    function stopPirateCannon() {
+      if (pirateCannonTimer) { clearInterval(pirateCannonTimer); pirateCannonTimer = null; }
+    }
+
+    function fireCannonball() {
+      if (document.hidden || ldm) return;
+      const ship = document.querySelector('.ship');
+      const layer = el['bg-layer'];
+      if (!ship || !layer) return;
+      const flash = document.createElement('div');
+      flash.className = 'cannon-flash fire';
+      ship.appendChild(flash);
+      setTimeout(() => flash.remove(), 350);
+      sound(90, 0.35, 'sawtooth', 0.07);
+      const s = ship.getBoundingClientRect();
+      const ball = document.createElement('div');
+      ball.className = 'cannonball';
+      const x0 = s.right - 6, y0 = s.top + s.height * 0.72;
+      const waterY = window.innerHeight * 0.62;
+      ball.style.left = '0px';
+      ball.style.top = '0px';
+      ball.style.transform = 'translate(' + x0 + 'px,' + y0 + 'px)';
+      layer.appendChild(ball);
+      const vx = 300, vy = -300, grav = 420;
+      let t = 0, last = performance.now();
+      function step(now) {
+        if (!ball.isConnected) return;
+        t += Math.min((now - last) / 1000, 0.05); last = now;
+        const x = x0 + vx * t, y = y0 + vy * t + 0.5 * grav * t * t;
+        ball.style.transform = 'translate(' + Math.round(x) + 'px,' + Math.round(y) + 'px)';
+        if (y >= waterY) {
+          ball.remove();
+          const sp = document.createElement('div');
+          sp.className = 'splash';
+          sp.style.left = (x - 8) + 'px';
+          sp.style.top = (waterY - 8) + 'px';
+          layer.appendChild(sp);
+          setTimeout(() => sp.remove(), 850);
+          return;
+        }
+        requestAnimationFrame(step);
+      }
+      requestAnimationFrame(step);
+      setTimeout(() => { if (ball.isConnected) ball.remove(); }, 4000);
+    }
+
+    /* ===== Гроза на пиратском фоне ===== */
+
+    function updateStorm() {
+      const need = currentBackground === 'bg-pirate' && !ldm && !bgHidden;
+      if (need && !stormTimer) stormTimer = setInterval(stormStrike, 11000);
+      if (!need && stormTimer) { clearInterval(stormTimer); stormTimer = null; }
+    }
+
+    function stormStrike() {
+      if (document.hidden || ldm || bgHidden) return;
+      const layer = el['bg-layer'];
+      if (!layer) return;
+      const flash = document.createElement('div');
+      flash.className = 'storm-flash blink';
+      layer.appendChild(flash);
+      const bolt = document.createElement('div');
+      bolt.className = 'lightning-bolt';
+      bolt.textContent = '⚡';
+      bolt.style.left = (8 + Math.random() * 76) + 'vw';
+      bolt.style.top = (2 + Math.random() * 10) + 'vh';
+      layer.appendChild(bolt);
+      for (let i = 0; i < 14; i++) {
+        const drop = document.createElement('div');
+        drop.className = 'rain-drop';
+        drop.style.left = Math.random() * 100 + 'vw';
+        drop.style.top = (Math.random() * -10) + 'vh';
+        drop.style.animationDuration = (0.9 + Math.random() * 0.8) + 's';
+        drop.style.animationDelay = (Math.random() * 0.9) + 's';
+        layer.appendChild(drop);
+      }
+      setTimeout(() => sound(55, 0.9, 'sawtooth', 0.09), 350);
+      setTimeout(() => sound(90, 0.5, 'triangle', 0.06), 700);
+      setTimeout(() => {
+        flash.remove(); bolt.remove();
+        layer.querySelectorAll('.rain-drop').forEach(d => d.remove());
+      }, 2400);
+    }
+
+    /* ===== Переключатели ===== */
+
+    function toggleBgOff() {
+      bgHidden = !bgHidden;
+      el['bg-off-btn'].classList.toggle('active', bgHidden);
+      el['bg-layer'].style.display = bgHidden ? 'none' : '';
+      document.body.classList.remove('bg-xmas', 'bg-forest', 'bg-sea', 'bg-pirate');
+      if (!bgHidden) document.body.classList.add(currentBackground);
+      updatePirateCannon();
+      updateStorm();
+      updateUIStatus();
+      save();
+    }
+
+    function toggleLDM() {
+      ldm = !ldm;
+      el['ldm-btn'].classList.toggle('active', ldm);
+      document.querySelectorAll('.snowflake, .leaf-fall, .bubble, .fish-swim, .bird-fly, .bulb, .cannonball, .splash, .pirate-wave, .lightning-bolt, .rain-drop, .storm-flash')
+        .forEach(f => f.style.display = ldm ? 'none' : '');
+      updateStorm();
+      save();
+    }
+
+    function toggleShop() {
+      const panel = document.getElementById('shop-panel');
+      panel.classList.toggle('open');
+      if (panel.classList.contains('open')) {
+        panel.scrollTop = 0;
+        sound(520, 0.08, 'triangle', 0.05);
+      }
+    }
+
+    function toggleFullscreen() {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen().catch(() => {});
+      } else {
+        document.exitFullscreen();
+      }
+    }
+
+    document.addEventListener('fullscreenchange', () => {
+      const inFs = !!document.fullscreenElement;
+      if (el['fs-btn']) el['fs-btn'].textContent = inFs ? '🗙' : '⛶';
+      if (el['fs-btn']) el['fs-btn'].classList.toggle('dim', inFs);
+    });
+
+    /* ===== Игровая логика ===== */
+
+    function setupPressEffect() {
+      const btn = el['click-btn'];
+      const press = () => btn.classList.add('pressed');
+      const release = () => btn.classList.remove('pressed');
+      btn.addEventListener('mousedown', press);
+      btn.addEventListener('mouseup', release);
+      btn.addEventListener('mouseleave', release);
+      btn.addEventListener('touchstart', press, { passive: true });
+      btn.addEventListener('touchend', release);
+      btn.addEventListener('touchcancel', release);
+    }
+
+    function autoTick() {
+      if (autoIncome > 0) {
+        money += autoIncome;
+        earnedSince += autoIncome;
+        updateMoney();
+        checkGlowUnlock();
+      }
+    }
+
+    function handleClick() {
+      const crit = Math.random() < 0.05;
+      const gain = perClick * clickMult * (crit ? 10 : 1);
+      money += gain;
+      earnedSince += gain;
+      totalEarned += gain;
+      totalClicks++;
+      createParticles();
+      showFloat('+' + gain, crit);
+      sound(420 + Math.random() * 180, 0.06, 'square', 0.04);
+      if (navigator.vibrate) { try { navigator.vibrate(8); } catch (e) {} }
+      updateMoney();
+      checkGlowUnlock();
+      checkAchievements();
+    }
+
+    function updateMoney() {
+      el['money'].textContent = Math.floor(money).toLocaleString('ru-RU');
+    }
+
+    function updateCharge(force) {
+      const charged = earnedSince >= GLOW_CHARGE;
+      const key = Math.floor(earnedSince / 100);
+      if (!force && updateCharge.__k === key && updateCharge.__c === charged) return;
+      updateCharge.__k = key; updateCharge.__c = charged;
+      el['glow-btn'].classList.toggle('locked', !charged);
+      el['glow-hint'].textContent = glowActive
+        ? (charged ? 'Заряд готов! Можешь сменить цвет подсветки' : 'Подсветка горит навсегда! Смена цвета — ещё 100 000$')
+        : (charged
+          ? 'Заряд готов! Включи подсветку — теперь она навсегда'
+          : 'Накопи 100 000$ — подсветка включится навсегда');
+      const fire = document.getElementById('glow-fire');
+      if (fire) {
+        fire.disabled = !charged;
+        fire.textContent = !charged
+          ? '⚡ Заряд: ' + Math.floor(earnedSince).toLocaleString('ru-RU') + ' / 100 000'
+          : (glowActive ? '🌈 Сменить цвет навсегда' : '⚡ Включить навсегда!');
+      }
+    }
+    function checkGlowUnlock() { updateCharge(); }
+
+    let btnRectCache = null;
+    function getBtnRect() {
+      if (!btnRectCache) btnRectCache = el['click-btn'].getBoundingClientRect();
+      return btnRectCache;
+    }
+    function invalidateBtnRect() { btnRectCache = null; }
+    window.addEventListener('resize', invalidateBtnRect);
+    document.addEventListener('fullscreenchange', invalidateBtnRect);
+    const particlePool = [], floatPool = [];
+    function takeP(pool) { return pool.length ? pool.pop() : document.createElement('div'); }
+    function giveP(pool, p, delay) {
+      setTimeout(() => {
+        if (!p.isConnected) return;
+        p.remove();
+        if (pool.length < 30) pool.push(p);
+      }, delay);
+    }
+    function restartAnim(p) {
+      p.style.animation = 'none';
+      void p.offsetWidth;
+      p.style.animation = '';
+    }
+    function createParticles() {
+      if (ldm) return;
+      const rect = getBtnRect();
+      const centerX = rect.left + rect.width / 2;
+      const centerY = rect.top + rect.height / 2;
+      const pirate = currentSkin === 'skin-pirate';
+      const giftMode = currentSkin === 'skin-gift';
+      const n = isMobile ? 3 : 6;
+      for (let i = 0; i < n; i++) {
+        const p = takeP(particlePool);
+        if (giftMode) {
+          p.className = 'particle dice';
+          p.textContent = Math.random() < 0.5 ? '🎁' : '🎉';
+          p.style.setProperty('--dx', (Math.random() * 180 - 90).toFixed(0) + 'px');
+        } else if (pirate) {
+          p.className = 'particle dice';
+          p.textContent = Math.random() < 0.5 ? '🎲' : '🦴';
+          p.style.setProperty('--dx', (Math.random() * 160 - 80).toFixed(0) + 'px');
+        } else {
+          p.className = 'particle';
+          p.textContent = '';
+        }
+        p.style.left = centerX + (Math.random() * 60 - 30) + 'px';
+        p.style.top = centerY + 'px';
+        p.style.width = p.style.height = (pirate || giftMode) ? 'auto' : (Math.random() * 6 + 4) + 'px';
+        restartAnim(p);
+        document.body.appendChild(p);
+        giveP(particlePool, p, (pirate || giftMode) ? 800 : 600);
+      }
+    }
+
+    function showFloat(text, crit) {
+      if (ldm) return;
+      const rect = getBtnRect();
+      const f = takeP(floatPool);
+      f.className = 'float-num' + (crit ? ' crit' : '');
+      f.textContent = text;
+      f.style.left = (rect.left + rect.width / 2 + (Math.random() * 60 - 30)) + 'px';
+      f.style.top = (rect.top + 20) + 'px';
+      restartAnim(f);
+      document.body.appendChild(f);
+      giveP(floatPool, f, 950);
+    }
+
+    function buildButtonContent(key) {
+      if (key === 'skin-xmas') {
+        return '<span class="btn-text">КЛИК</span><span class="btn-emoji">🎄  </span><span class="btn-glow"></span>';
+      }
+      if (key === 'skin-forest') {
+        return '<span class="btn-text">КЛИК</span>'
+
++ '<span class="birch"><span class="birch-crown"></span><span class="birch-trunk"></span></span>'
+          + '<span class="leaf-orb l1">🍃  </span><span class="leaf-orb l2">🍂  </span><span class="leaf-orb l3">🍃  </span>';
+      }
+      if (key === 'skin-sea') {
+        return '<span class="btn-text">КЛИК</span><span class="btn-emoji">🐠  </span>'
+          + '<span class="coral-ring cr1"></span><span class="coral-ring cr2"></span><span class="coral-ring cr3"></span>'
+          + '<span class="coral-ring cr4"></span><span class="coral-ring cr5"></span><span class="coral-ring cr6"></span>';
+      }
+      if (key === 'skin-pirate') {
+        return '<span class="btn-text">КЛИК</span><span class="btn-emoji">💀</span>'
+          + '<span class="hat-pirate"></span>';
+      }
+      if (key === 'skin-gift') {
+        return '<span class="btn-text">КЛИК</span><span class="gift-bow">🎀</span>';
+      }
+      if (key === 'skin-diamond') {
+        return '<span class="gem"><span class="gem-facet f1"></span><span class="gem-facet f2"></span></span>'
+          + '<span class="dspark s1">\u2726</span><span class="dspark s2">\u2726</span><span class="dspark s3">\u2726</span>'
+          + '<span class="btn-text">КЛИК</span>';
+      }
+      if (key === 'skin-cube') {
+        return '<span class="cube-face"><span class="cube-eye"></span><span class="cube-eye"></span></span>'
+          + '<span class="cube-mouth"></span><span class="btn-text">КЛИК</span>';
+      }
+      return '<span class="btn-text">КЛИК</span>';
+    }
+
+    /* ===== Меню подсветки ===== */
+
+    function toggleGlowMenu() {
+      el['glow-menu'].classList.toggle('open');
+    }
+
+    function fireGlowNow() { activateGlow(); }
+
+    function activateGlow() {
+      /* Подсветка включается НАВСЕГДА, за смену цвета снова платишь 100 000$ */
+      if (earnedSince < GLOW_CHARGE) { sound(160, 0.15, 'sawtooth', 0.05); updateCharge(); return; }
+      glowActive = true;
+      earnedSince = 0;
+      applyGlow();
+      sound(660, 0.12, 'sine', 0.06);
+      setTimeout(() => sound(990, 0.25, 'sine', 0.06), 120);
+      updateCharge();
+      refreshShop();
+      save();
+    }
+
+    function setGlowColor(key) {
+      if (glowActive && earnedSince < GLOW_CHARGE) {
+        /* Пока подсветка горит, сменить цвет можно только за новые 100 000$ */
+        el['glow-hint'].textContent = 'Чтобы сменить цвет, накопи ещё 100 000$';
+        sound(160, 0.15, 'sawtooth', 0.05);
+        return;
+      }
+      if (glowActive) earnedSince = 0; /* смена цвета обнуляет заряд */
+      glowColor = key;
+      document.querySelectorAll('.glow-color').forEach(c => c.classList.remove('selected'));
+      const sw = key === 'xmas' ? el['glow-xmas-swatch']
+        : (key === 'super' ? el['glow-super-swatch'] : document.querySelector('.glow-color.' + key));
+      if (sw) sw.classList.add('selected');
+      if (glowActive) applyGlow();
+      updateCharge();
+      save();
+    }
+
+    function applyGlow() {
+      const btn = el['click-btn'];
+      btn.classList.remove('glow-xmas', 'glow-super');
+      btn.style.filter = '';
+      if (!glowActive) return;
+      if (glowColor === 'xmas') btn.classList.add('glow-xmas');
+      else if (glowColor === 'super') btn.classList.add('glow-super');
+      else btn.style.filter = 'drop-shadow(0 0 28px ' + (glowColors[glowColor] || '#ffffff') + ')';
+    }
+
+    function buyXmasGlow() {
+      if (xmasGlowBought) { setGlowColor('xmas'); return; }
+      if (money >= 250000) {
+        money -= 250000;
+        xmasGlowBought = true;
+        setGlowColor('xmas');
+        sound(660, 0.15, 'triangle', 0.08);
+      }
+    }
+
+    function buySuperGlow() {
+      if (superGlowBought) { setGlowColor('super'); sound(880, 0.15, 'triangle', 0.08); return; }
+      if (money >= 500000) {
+        money -= 500000;
+        superGlowBought = true;
+        setGlowColor('super');
+        sound(880, 0.2, 'triangle', 0.08);
+      }
+    }
+
+    /* ===== Обновление статуса и магазина ===== */
+
+    function updateUIStatus() {
+      el['skins-status'].textContent = skinNames[currentSkin];
+      el['bg-status'].textContent = bgHidden ? 'Скрыт' : bgNames[currentBackground];
+      for (const key in backgrounds) {
+        const btnEl = el['btn-bg-' + key.replace('bg-','')];
+        if (btnEl) btnEl.classList.toggle('selected', key === currentBackground && !bgHidden);
+      }
+    }
+
+    function refreshShop() {
+      const sig = Math.floor(money) + '|' + Math.floor(autoIncome) + '|' +
+        Math.floor(perClick * clickMult) + '|' + clickMult + '|' + currentSkin + '|' + currentBackground +
+        '|' + !!bgHidden + '|' + glowActive + '|' + glowColor + '|' + !!xmasGlowBought + '|' + !!superGlowBought +
+        '|' + Object.values(costs).map(c => Math.floor(c)).join(',') +
+        '|' + SHOP_SKINS.map(k => skins[k].bought ? 1 : 0).join('') +
+        '|' + Object.keys(backgrounds).map(k => backgrounds[k].bought ? 1 : 0).join('');
+      if (sig === refreshShop.__sig) return;
+      refreshShop.__sig = sig;
+      try {
+        el['perClick'].textContent = perClick * clickMult;
+        el['autoIncome'].textContent = autoIncome;
+
+        for (const key in costs) {
+          if (!el['cost-' + key]) continue;
+          el['cost-' + key].textContent = Math.floor(costs[key]);
+          el['buy-' + key].disabled = money < costs[key];
+        }
+
+        const btn = el['click-btn'];
+        if (btn.dataset.skin !== currentSkin) {
+          btn.dataset.skin = currentSkin;
+          btn.className = currentSkin;
+          btn.innerHTML = buildButtonContent(currentSkin);
+        }
+        applyGlow();
+
+        for (const key in skins) {
+          const btnEl = el['btn-skin-' + key.replace('skin-','')];
+          if (!btnEl) continue;
+          btnEl.classList.toggle('selected', key === currentSkin);
+          if (skins[key].onlyMinigame) {
+            btnEl.disabled = !skins[key].bought;
+            btnEl.textContent = skinNames[key] + (skins[key].bought ? '' : ' (мини-игра)');
+          } else if (skins[key].onlyAchievement) {
+            btnEl.disabled = !skins[key].bought;
+            btnEl.textContent = skinNames[key] + (skins[key].bought ? '' : ' (достижение)');
+          } else {
+            btnEl.disabled = !skins[key].bought && money < skins[key].price;
+            btnEl.textContent = skinNames[key] + (skins[key].bought ? '' : ' (' + skins[key].price + '$)');
+          }
+        }
+
+        for (const key in backgrounds) {
+          const btnEl = el['btn-bg-' + key.replace('bg-','')];
+          if (!btnEl) continue;
+          btnEl.classList.toggle('selected', key === currentBackground && !bgHidden);
+          btnEl.disabled = !backgrounds[key].bought && money < backgrounds[key].price;
+          btnEl.textContent = bgNames[key] + (backgrounds[key].bought ? '' : ' (' + backgrounds[key].price + '$)');
+        }
+
+        for (const key in bundles) {
+          const b = bundles[key];
+          if (!el['cost-' + key]) continue;
+
+const allOwned = b.items.every(i => allItems[i].bought);
+          const pay = allOwned ? 0
+            : (b.items.every(i => !allItems[i].bought) ? b.price
+            : b.items.reduce((s, i) => s + (allItems[i].bought ? 0 : allItems[i].price), 0));
+          el['cost-' + key].textContent = pay;
+          el['buy-' + key].disabled = allOwned || money < pay;
+          el['buy-' + key].textContent = allOwned ? 'Куплено' : 'Купить';
+        }
+
+        if (el['cost-glow-xmas']) {
+          el['cost-glow-xmas'].textContent = xmasGlowBought ? 'Куплено' : '250000';
+          el['buy-glow-xmas'].disabled = !xmasGlowBought && money < 250000;
+          el['buy-glow-xmas'].textContent = xmasGlowBought ? 'Выбрано' : 'Купить';
+        }
+        if (el['cost-glow-super']) {
+          el['cost-glow-super'].textContent = superGlowBought ? 'Куплено' : '500000';
+          el['buy-glow-super'].disabled = !superGlowBought && money < 500000;
+          el['buy-glow-super'].textContent = superGlowBought ? 'Выбрано' : 'Купить';
+        }
+
+        updateCharge(true);
+        el['glow-xmas-swatch'].style.display = xmasGlowBought ? '' : 'none';
+        if (el['glow-super-swatch']) el['glow-super-swatch'].style.display = superGlowBought ? '' : 'none';
+
+        updateUIStatus();
+        checkAchievements();
+      } catch (e) {
+        console.warn('Обновление магазина прервалось:', e);
+      }
+
+      updateMoney();
+    }
+
+    setInterval(refreshShop, 1000);
+
+    function buySkin(key) {
+      if ((skins[key].onlyMinigame || skins[key].onlyAchievement) && !skins[key].bought) return;
+      if (skins[key].bought) {
+        currentSkin = key;
+        refreshShop();
+        return;
+      }
+      if (money >= skins[key].price) {
+        money -= skins[key].price;
+        skins[key].bought = true;
+        currentSkin = key;
+        sound(660, 0.12, 'triangle', 0.08);
+        refreshShop();
+        save();
+      }
+    }
+
+    function buyBackground(key) {
+      if (backgrounds[key].bought) {
+        applyBackground(key);
+        return;
+      }
+      if (money >= backgrounds[key].price) {
+        money -= backgrounds[key].price;
+        backgrounds[key].bought = true;
+        sound(660, 0.12, 'triangle', 0.08);
+        applyBackground(key);
+        save();
+      }
+    }
+
+    function buyBundle(key) {
+      const b = bundles[key];
+      const allOwned = b.items.every(i => allItems[i].bought);
+      if (allOwned) return;
+      const pay = b.items.every(i => !allItems[i].bought) ? b.price
+        : b.items.reduce((s, i) => s + (allItems[i].bought ? 0 : allItems[i].price), 0);
+      if (money < pay) return;
+      money -= pay;
+      sound(660, 0.12, 'triangle', 0.08);
+      b.items.forEach(i => allItems[i].bought = true);
+      refreshShop();
+      save();
+    }
+
+    function upgrade(key) {
+      if (money < costs[key]) return;
+      money -= costs[key];
+      sound(520, 0.1, 'triangle', 0.06);
+      if (key.startsWith('click-')) perClick += upgradeEffect[key];
+      else autoIncome += upgradeEffect[key];
+      costs[key] = Math.floor(costs[key] * costGrowth[key]);
+      refreshShop();
+      save();
+      const btn = el['click-btn'];
+      btn.classList.add('shine');
+      setTimeout(() => btn.classList.remove('shine'), 900);
+    }
+
+    document.addEventListener('dblclick', e => e.preventDefault(), { passive: false });
+
+    /* ===== Мини-игра «Поймай подарок» ===== */
+    const MINI_INTERVAL = 600000; /* раз в 10 минут */
+    const MINI_DURATION = 10000;  /* 10 секунд на раунд */
+
+    function miniTick() {
+      if (miniOpen || miniPlaying || document.hidden) return;
+      if (Date.now() >= miniNextAt) showMiniGame();
+    }
+    setInterval(miniTick, 1000);
+
+    function showMiniGame() {
+      miniOpen = true;
+      const ov = document.getElementById('mini-overlay');
+      if (!ov) return;
+      ov.classList.add('open');
+      document.getElementById('mini-screen-start').style.display = '';
+      document.getElementById('mini-screen-game').style.display = 'none';
+      document.getElementById('mini-screen-end').style.display = 'none';
+      document.getElementById('mini-best').textContent = 'Рекорд: ' + miniBest;
+    }
+
+    function startMiniGame() {
+      miniPlaying = true;
+      miniCatches = 0;
+      miniCombo = 0;
+      document.getElementById('mini-screen-start').style.display = 'none';
+      document.getElementById('mini-screen-end').style.display = 'none';
+      document.getElementById('mini-screen-game').style.display = '';
+      updateMiniCount();
+      document.getElementById('mini-fill').style.width = '100%';
+      const arenaEl = document.getElementById('mini-arena');
+      if (arenaEl) arenaEl.classList.remove('shake');
+      cacheArena();
+      spawnGifts();
+      if (miniRafId) cancelAnimationFrame(miniRafId);
+      miniLastFrame = performance.now();
+      miniRoundStart = miniLastFrame;
+      miniRafId = requestAnimationFrame(miniFrame);
+      sound(660, 0.1, 'triangle', 0.06);
+      clearTimeout(miniEndTimer);
+      miniEndTimer = setTimeout(endMiniGame, MINI_DURATION);
+    }
+
+    const MINI_CAP = 4; /* максимум подарков на арене одновременно */
+
+    function cacheArena() {
+      const arena = document.getElementById('mini-arena');
+      if (arena) { arenaW = arena.clientWidth; arenaH = arena.clientHeight; }
+    }
+
+    function updateMiniCount() {
+      const el = document.getElementById('mini-count');
+      if (!el) return;
+      const n = Math.max(0, Math.min(miniCatches, 20));
+      el.textContent = 'Поймано: ' + n + ' / 20' + (miniCombo >= 3 ? '  \u{1F525}x' + miniCombo : '');
+      el.classList.toggle('combo-hot', miniCombo >= 5);
+    }
+
+    function spawnGifts() {
+      const arena = document.getElementById('mini-arena');
+      arena.innerHTML = '';
+      miniGifts = [];
+      clearTimeout(miniSpawnTimer);
+      spawnGift('gift');
+      spawnGift(Math.random() < 0.3 ? 'gold' : 'gift');
+      scheduleNextSpawn();
+    }
+
+    function scheduleNextSpawn() {
+      clearTimeout(miniSpawnTimer);
+      if (!miniPlaying) return;
+      miniSpawnTimer = setTimeout(() => {
+        if (!miniPlaying) return;
+        if (miniGifts.length >= MINI_CAP) { scheduleNextSpawn(); return; }
+        const r = Math.random();
+        let kind = 'gift';
+        if (r < 0.13) kind = 'bomb';
+        else if (r < 0.155) kind = 'mega';
+        else if (r < 0.36) kind = 'gold';
+        spawnGift(kind);
+      }, 320 + Math.random() * 380);
+    }
+
+    function spawnGift(kind) {
+      const arena = document.getElementById('mini-arena');
+      if (!arena) return;
+      const w = arenaW || arena.clientWidth, h = arenaH || arena.clientHeight;
+      let size = 70, label = '\u{1F381}', cls = '';
+      if (kind === 'gold') { size = 58; label = '\u{1F31F}'; cls = ' gold'; }
+      else if (kind === 'bomb') { size = 62; label = '\u{1F4A3}'; cls = ' bomb'; }
+      else if (kind === 'mega') { size = 64; label = '\u{1F48E}'; cls = ' mega'; }
+      const g = {
+        kind: kind,
+        size: size,
+        x: Math.random() * Math.max(10, w - size - 12) + 6,
+        y: Math.random() * Math.max(10, h - size - 12) + 6,
+        vx: (Math.random() < 0.5 ? -1 : 1) * (50 + Math.random() * 80),
+        vy: (Math.random() < 0.5 ? -1 : 1) * (50 + Math.random() * 80),
+        el: null,
+        lifeTimer: null
+      };
+      const btn = document.createElement('button');
+      btn.className = 'mini-gift2' + cls;
+      btn.textContent = label;
+      btn.style.transform = 'translate(' + Math.round(g.x) + 'px,' + Math.round(g.y) + 'px)';
+      btn.addEventListener('click', ev => catchGift(g, ev));
+      g.el = btn;
+      arena.appendChild(btn);
+      miniGifts.push(g);
+      if (kind === 'bomb' || kind === 'mega') {
+        /* бомбы и мега-подарки живут недолго и исчезают сами */
+        g.lifeTimer = setTimeout(() => {
+          if (!g.el) return;
+          g.el.style.transition = 'opacity 0.4s';
+          g.el.style.opacity = '0';
+          setTimeout(() => { if (g.el) { g.el.remove(); g.el = null; } }, 400);
+        }, kind === 'bomb' ? 4200 : 5200);
+      }
+    }
+
+    function miniFrame(now) {
+      if (!miniPlaying) return;
+      const dt = Math.min((now - miniLastFrame) / 1000, 0.05);
+      miniLastFrame = now;
+      miniPhysics(dt);
+      const left = Math.max(0, 100 - (now - miniRoundStart) / MINI_DURATION * 100);
+      document.getElementById('mini-fill').style.width = left + '%';
+      miniRafId = requestAnimationFrame(miniFrame);
+    }
+
+    function miniPhysics(dt) {
+      if (miniGifts.length) miniGifts = miniGifts.filter(g => g.el && g.el.isConnected);
+      miniGifts.forEach(g => {
+        g.x += g.vx * dt;
+        g.y += g.vy * dt;
+        if (g.x < 4) { g.x = 4; g.vx = Math.abs(g.vx); }
+        if (g.x > arenaW - g.size - 4) { g.x = Math.max(4, arenaW - g.size - 4); g.vx = -Math.abs(g.vx); }
+        if (g.y < 4) { g.y = 4; g.vy = Math.abs(g.vy); }
+        if (g.y > arenaH - g.size - 4) { g.y = Math.max(4, arenaH - g.size - 4); g.vy = -Math.abs(g.vy); }
+        if (Math.random() < 0.015) {
+          const a = Math.random() * Math.PI * 2, sp = 50 + Math.random() * 80;
+          g.vx = Math.cos(a) * sp;
+          g.vy = Math.sin(a) * sp;
+        }
+        g.el.style.transform = 'translate(' + Math.round(g.x) + 'px,' + Math.round(g.y) + 'px)';
+      });
+    }
+
+    function catchGift(g, e) {
+      if (!miniPlaying || !g.el) return;
+      if (e) e.stopPropagation();
+      clearTimeout(g.lifeTimer);
+      let inc = 1, label = '+1', numCls = '';
+      if (g.kind === 'gold') { inc = 2; label = '+2'; numCls = ' crit'; }
+      else if (g.kind === 'mega') { inc = 3; label = '+3'; numCls = ' crit mega-num'; }
+      if (g.kind === 'bomb') {
+        /* бомба отнимает 2 очка */
+        miniCatches = Math.max(0, miniCatches - 2);
+        miniCombo = 0;
+        label = '-2';
+        numCls = ' bomb-num';
+        const arena = document.getElementById('mini-arena');
+        if (arena) {
+          arena.classList.remove('shake');
+          void arena.offsetWidth;
+          arena.classList.add('shake');
+          setTimeout(() => arena.classList.remove('shake'), 400);
+        }
+        sound(130, 0.25, 'sawtooth', 0.08);
+        if (navigator.vibrate) { try { navigator.vibrate([30, 40, 30]); } catch (err) {} }
+      } else {
+        miniCombo++;
+        miniCatches += inc;
+        /* звук растёт с каждым пойманным подряд */
+        sound(500 + Math.min(miniCombo, 12) * 40, 0.06, 'square', 0.05);
+        if (g.kind === 'mega') sound(1046, 0.18, 'triangle', 0.07);
+        if (navigator.vibrate) { try { navigator.vibrate(8); } catch (err) {} }
+      }
+      updateMiniCount();
+      const r = g.el.getBoundingClientRect();
+      const f = document.createElement('div');
+      f.className = 'float-num' + numCls;
+      f.textContent = label;
+      f.style.left = (r.left + r.width / 2 - 12) + 'px';
+      f.style.top = r.top + 'px';
+      document.body.appendChild(f);
+      setTimeout(() => f.remove(), 900);
+      const burst = document.createElement('div');
+      burst.className = 'mini-burst' + (g.kind === 'gold' ? ' gold' : g.kind === 'bomb' ? ' bomb' : g.kind === 'mega' ? ' mega' : '');
+      burst.style.left = (r.left + r.width / 2) + 'px';
+      burst.style.top = (r.top + r.height / 2) + 'px';
+      document.body.appendChild(burst);
+      setTimeout(() => burst.remove(), 450);
+      g.el.remove();
+      g.el = null;
+      if (miniCatches >= 20) { endMiniGame(); return; }
+      scheduleNextSpawn();
+    }
+
+    function endMiniGame() {
+      if (!miniPlaying) return;
+      miniPlaying = false;
+      clearInterval(miniMoveTimer);
+      if (miniRafId) { cancelAnimationFrame(miniRafId); miniRafId = null; }
+      clearTimeout(miniSpawnTimer);
+      if (miniPhysTimer) { clearInterval(miniPhysTimer); miniPhysTimer = null; }
+      const arenaEl = document.getElementById('mini-arena');
+      if (arenaEl) arenaEl.innerHTML = '';
+      miniGifts = [];
+      let reward = 0, lines = ['Поймано подарков: ' + miniCatches];
+      if (miniCatches >= 5) { reward += 5000; lines.push('💰 +5 000$'); }
+      if (miniCatches >= 10) { reward += 10000; lines.push('💰 ещё +10 000$'); }
+      if (miniCatches >= 20) {
+        if (skins['skin-gift'].bought) { reward += 25000; lines.push('💰 скин уже есть: +25 000$'); }
+        else { skins['skin-gift'].bought = true; lines.push('🎁 Уникальный скин «Подарок» получен! Он в магазине.'); }
+      }
+      if (reward > 0) money += reward;
+      lines.push(reward > 0 ? 'Итого: +' + reward.toLocaleString('ru-RU') + '$' : 'Ничего не поймал — приходи через 10 минут!');
+      if (miniCatches > miniBest) {
+        miniBest = miniCatches;
+        lines.push('\u{1F3C6} Новый рекорд!');
+        const bestEl = document.getElementById('mini-best');
+        if (bestEl) bestEl.textContent = 'Рекорд: ' + miniBest;
+      } else if (miniBest > 0) {
+        lines.push('\u{1F3C6} Рекорд: ' + miniBest);
+      }
+      document.getElementById('mini-result-text').innerHTML = lines.join('<br>');
+      document.getElementById('mini-screen-game').style.display = 'none';
+      document.getElementById('mini-screen-end').style.display = '';
+      if (reward > 0) { sound(880, 0.25, 'triangle', 0.08); }
+      else { sound(180, 0.2, 'sawtooth', 0.05); }
+      refreshShop();
+      save();
+    }
+
+    function closeMiniGame() {
+      document.getElementById('mini-overlay').classList.remove('open');
+      if (miniRafId) { cancelAnimationFrame(miniRafId); miniRafId = null; }
+      clearTimeout(miniSpawnTimer);
+      if (miniPhysTimer) { clearInterval(miniPhysTimer); miniPhysTimer = null; }
+      const arenaEl2 = document.getElementById('mini-arena');
+      if (arenaEl2) arenaEl2.innerHTML = '';
+      miniGifts = [];
+      miniOpen = false;
+      miniNextAt = Date.now() + MINI_INTERVAL;
+      save();
+    }
+
+    document.getElementById('mini-start').addEventListener('click', startMiniGame);
+    document.getElementById('mini-close').addEventListener('click', closeMiniGame);
+
+        /* ===== Достижения ===== */
+
+    function toast(text) {
+      let wrap = document.querySelector('.toast-wrap');
+      if (!wrap) {
+        wrap = document.createElement('div');
+        wrap.className = 'toast-wrap';
+        document.body.appendChild(wrap);
+      }
+      const t = document.createElement('div');
+      t.className = 'toast';
+      t.textContent = text;
+      wrap.appendChild(t);
+      setTimeout(() => t.remove(), 4200);
+      achDirty = true;
+      updateAchBtn();
+    }
+
+    function updateAchBtn() {
+      const b = document.getElementById('ach-btn');
+      if (b) b.classList.toggle('pulse', achDirty);
+    }
+
+    let achBusy = false;
+    function checkAchievements() {
+      if (achBusy) return;
+      achBusy = true;
+      try {
+      if (!achDone.godClick && totalEarned >= 750000) {
+        achDone.godClick = true;
+        clickMult = 2;
+        toast('🏆 Достижение «Бог клика»! ×2 к силе клика навсегда');
+        sound(880, 0.3, 'triangle', 0.08);
+      }
+      if (!achDone.shopper && SHOP_SKINS.every(k => skins[k].bought)) {
+        achDone.shopper = true;
+        if (!skins['skin-cube'].bought) {
+          skins['skin-cube'].bought = true;
+          toast('🏆 Достижение «Шопоголик»! Открыт скин «Кубик GD»');
+        }
+      }
+      if (!achDone.newyear && skins['skin-gift'].bought) {
+        achDone.newyear = true;
+        showGarlands();
+        toast('🏆 Достижение «Новый год»! Гирлянды украшают экран');
+      }
+      if (achDone.godClick || achDone.shopper || achDone.newyear) {
+        refreshShop();
+        updateAchBtn();
+      }
+      } finally { achBusy = false; }
+    }
+
+    function showGarlands() {
+      let d = document.getElementById('garland-deco');
+      if (d) { d.classList.add('show'); return; }
+      d = document.createElement('div');
+      d.id = 'garland-deco';
+      d.classList.add('show');
+      const colors = ['#ff5252', '#ffd740', '#40c4ff', '#69f0ae', '#e040fb', '#ff9800'];
+      const ns = 'http://www.w3.org/2000/svg';
+      for (let g = 0; g < 3; g++) {
+        const line = document.createElement('div');
+        line.className = 'gdl';
+        line.style.top = (g * 24 + 4) + 'px';
+        line.style.transform = 'rotate(' + (g % 2 === 0 ? -2 : 2) + 'deg)';
+        const svg = document.createElementNS(ns, 'svg');
+        svg.setAttribute('viewBox', '0 0 1000 70');
+        svg.setAttribute('preserveAspectRatio', 'none');
+        let pathD = '';
+        const pts = [];
+        for (let i = 0; i <= 40; i++) {
+          const x = i * 25;
+          const y = 6 + Math.sin(i / 40 * Math.PI * 5 + g * 1.4) * 9;
+          pathD += (i ? ' L' : 'M') + x + ' ' + y.toFixed(1);
+          pts.push([x, y]);
+        }
+        const p = document.createElementNS(ns, 'path');
+        p.setAttribute('d', pathD);
+        p.setAttribute('fill', 'none');
+        p.setAttribute('stroke', 'rgba(80,82,95,0.9)');
+        p.setAttribute('stroke-width', '2');
+        svg.appendChild(p);
+        line.appendChild(svg);
+        pts.forEach((pt, i) => {
+          if (i % 2) return;
+          const bulb = document.createElement('div');
+          bulb.className = 'g-bulb';
+          const color = colors[(i / 2 + g) % colors.length];
+          bulb.style.background = color;
+          bulb.style.color = color;
+          bulb.style.left = (pt[0] / 1000 * 100).toFixed(2) + '%';
+          bulb.style.top = Math.round(pt[1] + 12) + 'px';
+          if (ldm) { bulb.style.animation = 'none'; }
+          line.appendChild(bulb);
+        });
+        d.appendChild(line);
+      }
+      document.body.appendChild(d);
+    }
+
+    function toggleAch() {
+      const ov = document.getElementById('ach-overlay');
+      if (ov.classList.contains('open')) { ov.classList.remove('open'); return; }
+      ov.classList.add('open');
+      achDirty = false;
+      updateAchBtn();
+      renderAch();
+    }
+
+    function buildAchCard(title, desc, reward, frac, label, done) {
+      const card = document.createElement('div');
+      card.className = 'ach-card' + (done ? ' done' : '');
+      const t = document.createElement('div');
+      t.className = 'ach-title';
+      const s1 = document.createElement('span');
+      s1.textContent = title;
+      const badge = document.createElement('span');
+      badge.className = 'ach-badge';
+      badge.textContent = done ? 'Получено ✓' : 'В процессе';
+      t.appendChild(s1);
+      t.appendChild(badge);
+      const dd = document.createElement('div');
+      dd.className = 'ach-desc';
+      dd.textContent = desc;
+      const bar = document.createElement('div');
+      bar.className = 'ach-bar';
+      const fill = document.createElement('div');
+      fill.className = 'ach-fill';
+      fill.style.width = Math.min(frac * 100, 100) + '%';
+      bar.appendChild(fill);
+      const pl = document.createElement('div');
+      pl.className = 'ach-progress-label';
+      const pl1 = document.createElement('span');
+      pl1.textContent = label;
+      const pl2 = document.createElement('span');
+      pl2.textContent = Math.round(frac * 100) + '%';
+      pl.appendChild(pl1);
+      pl.appendChild(pl2);
+      const rw = document.createElement('div');
+      rw.className = 'ach-reward';
+      rw.textContent = reward;
+      card.appendChild(t);
+      card.appendChild(dd);
+      card.appendChild(bar);
+      card.appendChild(pl);
+      card.appendChild(rw);
+      return card;
+    }
+
+    function renderAch() {
+      const list = document.getElementById('ach-list');
+      if (!list) return;
+      const sigA = Math.floor(totalClicks) + '|' + Math.floor(totalEarned) + '|' + perClick + '|' + clickMult +
+        '|' + achDone.godClick + '|' + achDone.shopper + '|' + achDone.newyear + '|' +
+        SHOP_SKINS.map(k => skins[k].bought ? 1 : 0).join('');
+      if (sigA === renderAch.__sig) return;
+      renderAch.__sig = sigA;
+      list.innerHTML = '';
+      const c1 = buildAchCard('👑 Бог клика', 'Заработай 750 000$ кликами',
+        'Награда: ×2 к силе клика навсегда',
+        Math.min(totalEarned, 750000) / 750000,
+        Math.floor(totalEarned).toLocaleString('ru-RU') + '$ / 750 000$', achDone.godClick);
+      const bought = SHOP_SKINS.filter(k => skins[k].bought).length;
+      const c2 = buildAchCard('🛍 Шопоголик', 'Купи все скины в магазине (подарочный из мини-игры не считается)',
+        'Награда: уникальный скин «Кубик GD»',
+        bought / SHOP_SKINS.length,
+        bought + ' / ' + SHOP_SKINS.length, achDone.shopper);
+      const c3 = buildAchCard('🎄 Новый год!', 'Поймай 20 подарков в мини-игре и получи скин «Подарок»',
+        'Награда: уникальная декорация — гирлянды на верхней части экрана',
+        skins['skin-gift'].bought ? 1 : 0,
+        skins['skin-gift'].bought ? 'Скин «Подарок» получен' : 'Жди мини-игру', achDone.newyear);
+      [c1, c2, c3].forEach(c => list.appendChild(c));
+      const st = document.getElementById('ach-stats');
+      if (st) {
+        st.innerHTML = '';
+        const rows = [
+          ['Всего кликов', Math.floor(totalClicks).toLocaleString('ru-RU')],
+          ['Всего заработано', Math.floor(totalEarned).toLocaleString('ru-RU') + '$'],
+          ['Сила клика', perClick + (clickMult > 1 ? ' × 2 = ' + (perClick * clickMult) : '')],
+          ['Достижений получено', Object.values(achDone).filter(Boolean).length + ' из 3']
+        ];
+        rows.forEach(r => {
+          const row = document.createElement('div');
+          row.className = 'stat-row';
+          const a = document.createElement('span');
+          a.textContent = r[0] + ':';
+          const b = document.createElement('b');
+          b.textContent = r[1];
+          row.appendChild(a);
+          row.appendChild(b);
+          st.appendChild(row);
+        });
+      }
+    }
+
+    function renderAchIfOpen() {
+      const ov = document.getElementById('ach-overlay');
+      if (ov && ov.classList.contains('open')) renderAch();
+    }
+    setInterval(renderAchIfOpen, 1000);
+
+    init();
+  </script>
+</body>
+</html>
+
